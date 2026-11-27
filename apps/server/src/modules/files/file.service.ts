@@ -1,0 +1,229 @@
+import { createHash } from "node:crypto";
+import {
+  guessContentType,
+  joinPath,
+  normalizePath,
+  type FileDetail,
+  type FileListItem,
+} from "@file-manage/shared";
+import { prisma } from "../../infra/prisma.js";
+import { deleteObjects, objectKey, putObject } from "../../infra/storage.js";
+import { FileError } from "../../shared/errors.js";
+
+type FileRow = {
+  id: string;
+  ownerId: string;
+  path: string;
+  name: string;
+  parentId: string | null;
+  kind: "FOLDER" | "FILE";
+  size: bigint;
+  contentType: string | null;
+  storageKey: string | null;
+  sha256: string | null;
+  deletedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export function toFileListItem(row: FileRow): FileListItem {
+  return {
+    id: row.id,
+    name: row.name,
+    kind: row.kind === "FOLDER" ? "folder" : "file",
+    path: row.path,
+    parentId: row.parentId,
+    size: Number(row.size),
+    contentType: row.contentType,
+    storageKey: row.storageKey,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export function toFileDetail(row: FileRow): FileDetail {
+  return {
+    ...toFileListItem(row),
+    ownerId: row.ownerId,
+    sha256: row.sha256,
+    downloadUrl: row.storageKey ? `/api/files/${row.id}/download` : null,
+  };
+}
+
+/** 列出某个目录下的直接子项（不含回收站）。 */
+export async function listChildren(ownerId: string, parentPath: string): Promise<FileListItem[]> {
+  const prefix = normalizePath(parentPath);
+  const rows = await prisma.file.findMany({
+    where: {
+      ownerId,
+      deletedAt: null,
+      path: { startsWith: prefix ? `${prefix}/` : "" },
+    },
+    orderBy: [{ kind: "desc" }, { name: "asc" }],
+  });
+
+  // 只保留直接子级：prefix + "/" + name === path
+  return rows
+    .filter((row) => {
+      const parent = row.path.slice(0, row.path.lastIndexOf("/"));
+      return parent === prefix;
+    })
+    .map(toFileListItem);
+}
+
+/** 列出回收站中的文件。 */
+export async function listTrash(ownerId: string): Promise<FileListItem[]> {
+  const rows = await prisma.file.findMany({
+    where: { ownerId, deletedAt: { not: null } },
+    orderBy: { deletedAt: "desc" },
+  });
+  return rows.map(toFileListItem);
+}
+
+/** 创建目录。 */
+export async function createFolder(
+  ownerId: string,
+  parentPath: string,
+  name: string
+): Promise<FileListItem> {
+  const cleanName = name.trim();
+  if (!cleanName) throw new FileError("目录名不能为空");
+  if (cleanName.includes("/")) throw new FileError("目录名不能包含 /");
+
+  const path = joinPath(parentPath, cleanName);
+  const existing = await prisma.file.findUnique({
+    where: { ownerId_path: { ownerId, path } },
+  });
+  if (existing) throw new FileError("同名目录已存在");
+
+  const row = await prisma.file.create({
+    data: {
+      ownerId,
+      path,
+      name: cleanName,
+      kind: "FOLDER",
+      parentId: null,
+      updatedAt: new Date(),
+    },
+  });
+  return toFileListItem(row);
+}
+
+/** 上传文件；同名时覆盖旧版本。 */
+export async function uploadFile(
+  ownerId: string,
+  parentPath: string,
+  name: string,
+  body: Buffer,
+  contentType?: string
+): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
+  const cleanName = name.trim();
+  if (!cleanName) throw new FileError("文件名不能为空");
+  if (cleanName.includes("/")) throw new FileError("文件名不能包含 /");
+
+  const path = joinPath(parentPath, cleanName);
+  const resolvedType = contentType?.trim() || guessContentType(cleanName);
+  const sha256 = createHash("sha256").update(body).digest("hex");
+  const key = objectKey(ownerId, path);
+
+  await putObject(ownerId, key, body, resolvedType);
+
+  const existing = await prisma.file.findUnique({
+    where: { ownerId_path: { ownerId, path } },
+  });
+
+  const row = existing
+    ? await prisma.file.update({
+        where: { id: existing.id },
+        data: {
+          size: body.byteLength,
+          contentType: resolvedType,
+          storageKey: key,
+          sha256,
+          deletedAt: null,
+          updatedAt: new Date(),
+        },
+      })
+    : await prisma.file.create({
+        data: {
+          ownerId,
+          path,
+          name: cleanName,
+          kind: "FILE",
+          parentId: null,
+          size: body.byteLength,
+          contentType: resolvedType,
+          storageKey: key,
+          sha256,
+          updatedAt: new Date(),
+        },
+      });
+
+  return {
+    item: toFileListItem(row),
+    action: existing ? "overwrite" : "create",
+  };
+}
+
+/** 重命名文件或目录。 */
+export async function renameFile(ownerId: string, id: string, nextName: string): Promise<FileListItem> {
+  const cleanName = nextName.trim();
+  if (!cleanName) throw new FileError("名称不能为空");
+  if (cleanName.includes("/")) throw new FileError("名称不能包含 /");
+
+  const row = await prisma.file.findFirst({ where: { id, ownerId } });
+  if (!row) throw new FileError("文件不存在", 404);
+  if (row.kind === "FOLDER") throw new FileError("重命名目录暂未支持");
+
+  const parent = row.path.slice(0, row.path.lastIndexOf("/"));
+  const nextPath = joinPath(parent, cleanName);
+  if (nextPath === row.path) return toFileListItem(row);
+
+  const conflict = await prisma.file.findUnique({
+    where: { ownerId_path: { ownerId, path: nextPath } },
+  });
+  if (conflict) throw new FileError("同名文件已存在");
+
+  const updated = await prisma.file.update({
+    where: { id: row.id },
+    data: { name: cleanName, path: nextPath, updatedAt: new Date() },
+  });
+  return toFileListItem(updated);
+}
+
+/** 移入回收站（软删除）。 */
+export async function moveToTrash(ownerId: string, id: string): Promise<FileListItem> {
+  const row = await prisma.file.findFirst({ where: { id, ownerId } });
+  if (!row) throw new FileError("文件不存在", 404);
+
+  const updated = await prisma.file.update({
+    where: { id: row.id },
+    data: { deletedAt: new Date(), updatedAt: new Date() },
+  });
+  return toFileListItem(updated);
+}
+
+/** 从回收站恢复。 */
+export async function restoreFile(ownerId: string, id: string): Promise<FileListItem> {
+  const row = await prisma.file.findFirst({ where: { id, ownerId } });
+  if (!row) throw new FileError("文件不存在", 404);
+
+  const updated = await prisma.file.update({
+    where: { id: row.id },
+    data: { deletedAt: null, updatedAt: new Date() },
+  });
+  return toFileListItem(updated);
+}
+
+/** 彻底删除：同时清理对象存储。 */
+export async function purgeFile(ownerId: string, id: string): Promise<void> {
+  const row = await prisma.file.findFirst({ where: { id, ownerId } });
+  if (!row) throw new FileError("文件不存在", 404);
+
+  await prisma.file.delete({ where: { id: row.id } });
+  if (row.storageKey) {
+    await deleteObjects(ownerId, [row.storageKey]).catch((error) => {
+      console.error("删除对象存储失败", error);
+    });
+  }
+}

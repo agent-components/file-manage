@@ -1,0 +1,107 @@
+@import "./tokens.css";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/*
+ * 只给应用根 div 设满高，不要用 body > *。
+ * Next.js 调试浮层挂在 body 下的 nextjs-portal，若被拉成 100% 宽高会挡住整页点击。
+ * antd 6 的 Modal / Dropdown / Select 等挂到 body 时，外层是没有类名的 div，
+ * .ant-modal-root、.ant-dropdown 在它里面。这个外层一旦被 height: 100% 拉高，
+ * 关掉弹窗、body 滚动锁解除后，页面会被滚进这块空白，主区域只剩滚动条。
+ */
+body
+  > div:not(
+    .ant-modal-root,
+    .ant-dropdown,
+    .ant-popover,
+    .ant-tooltip,
+    .ant-select-dropdown,
+    .ant-picker-dropdown,
+    .ant-cascader-dropdown,
+    .ant-tree-select-dropdown,
+    .ant-mentions-dropdown,
+    .ant-color-picker,
+    .ant-image-preview-root,
+    .ant-message,
+    .ant-notification,
+    .ant-drawer
+  ) {
+  width: 100%;
+  height: 100%;
+}
+
+body
+  > div:has(
+    > .ant-modal-root,
+    > .ant-dropdown,
+    > .ant-popover,
+    > .ant-tooltip,
+    > .ant-select-dropdown,
+    > .ant-picker-dropdown,
+    > .ant-cascader-dropdown,
+    > .ant-tree-select-dropdown,
+    > .ant-mentions-dropdown,
+    > .ant-color-picker,
+    > .ant-image-preview-root,
+    > .ant-message,
+    > .ant-notification,
+    > .ant-drawer
+  ) {
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
+/* 遮罩本身不接收点击，点的是可滚动的 wrap。挡住滚动链，避免松手后把背后页面带走。 */
+.ant-modal-wrap {
+  overscroll-behavior: contain;
+}
+
+/* 菜单收起动画还在播时层级高于对话框。只在弹窗真正可见时藏起来，避免 display:none 掐断动画。 */
+body:has(.ant-modal-wrap:not([style*="display: none"])) .ant-dropdown {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-frame {
+  height: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* iframe 嵌入：首屏脚本打上 data-embed 后立刻藏掉外壳，避免水合前闪出侧栏 */
+html[data-embed="1"],
+html[data-embed="1"] body {
+  min-height: 100%;
+  background: transparent;
+}
+
+html[data-embed="1"] .app-frame {
+  min-height: 0;
+}
+
+html[data-embed="1"] .pro-sider,
+html[data-embed="1"] .pro-layout-tabs-nav {
+  display: none !important;
+}
+
+.app-embed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+html[data-embed="1"] .app-embed,
+html[data-embed="1"] .pro-layout-content {
+  box-sizing: border-box;
+  padding: var(--spacing-lg) !important;
+}

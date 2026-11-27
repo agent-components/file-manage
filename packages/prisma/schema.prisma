@@ -1,0 +1,72 @@
+// 文件管理：用户 + 文件（扁平存储，路径唯一）+ 回收站软删除
+
+generator client {
+  provider = "prisma-client"
+  output   = "./src"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  RESIGNED
+}
+
+enum FileKind {
+  FOLDER
+  FILE
+}
+
+model User {
+  id             String     @id
+  account        String     @unique
+  password       String
+  displayName    String
+  phone          String?
+  role           UserRole   @default(USER)
+  status         UserStatus @default(ACTIVE)
+  token          String?    @unique
+  tokenExpiredAt DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  email          String?
+
+  files File[]
+
+  @@map("users")
+}
+
+model File {
+  id          String   @id @default(cuid())
+  ownerId     String
+  /// 相对路径，形如 "docs/readme.md"，根目录为空串
+  path        String
+  name        String
+  /// 父目录 id，根目录为 null
+  parentId    String?
+  kind        FileKind @default(FILE)
+  /// 文件大小（字节）；目录为 0
+  size        BigInt   @default(0)
+  contentType String?
+  /// 对象存储 key，目录为 null
+  storageKey  String?
+  sha256      String?
+  /// 软删除：非空表示在回收站中
+  deletedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, path])
+  @@index([ownerId, deletedAt])
+  @@index([ownerId, parentId])
+  @@map("files")
+}

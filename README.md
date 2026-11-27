@@ -1,0 +1,78 @@
+# file-manage 文件管理
+
+参考 `skill-manage` 搭出的文件管理组件壳子：pnpm monorepo + Fastify/tRPC/Prisma 后端 + Vite/React 前端，支持接入宿主 Harness Admin 的 SSO。
+
+## 目录结构
+
+```
+file-manage/
+├── apps/
+│   ├── server/          # Fastify + tRPC + Prisma
+│   │   └── src/
+│   │       ├── config/env.ts        # 运行时配置
+│   │       ├── infra/               # prisma / s3 存储
+│   │       ├── modules/
+│   │       │   ├── auth/            # 账号密码 + 宿主 SSO
+│   │       │   ├── files/           # 文件业务
+│   │       │   └── harness/         # 宿主菜单转发
+│   │       ├── http/openapi/        # REST 兼容层
+│   │       └── trpc/                # tRPC 路由
+│   └── web/             # Vite + React + antd
+│       └── src/
+│           ├── app/                 # App / AppShell / AuthGuard
+│           ├── pages/               # 文件列表、回收站、登录
+│           ├── components/          # 通用 UI
+│           ├── services/            # tRPC client / 鉴权
+│           └── styles/
+├── packages/
+│   ├── shared/          # 前后端共享类型、常量、工具函数
+│   └── prisma/          # schema 与生成的 client
+└── .sealos/db/          # 容器启动时的建表脚本
+```
+
+## 快速开始
+
+```bash
+pnpm install
+
+cp .env.example .env   # 填 DATABASE_URL / MINIO_* 等
+
+pnpm db:generate       # 生成 Prisma client
+pnpm db:push          # 推送数据库结构
+
+pnpm dev               # 同时起 web(5174) + server(3002)
+```
+
+打开 http://localhost:5174 ，默认管理员账号 `admin` / `123456`（由 `.sealos/db/init.mjs` 播种，或用 `pnpm db:push` 之后手动插入）。
+
+## 常用命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm dev` | 并行启动 web 与 server |
+| `pnpm dev:web` / `pnpm dev:server` | 单独启动 |
+| `pnpm build` | 全量构建 |
+| `pnpm typecheck` | 全量类型检查 |
+| `pnpm test` | 前端单测（vitest） |
+| `pnpm format` | prettier 格式化 |
+
+## 接口概览
+
+- tRPC（`/trpc`）：`auth.*`（登录/登出/me/sso）、`file.*`（list/trash/createFolder/uploadBase64/rename/trashOne/restore/purge）
+- REST（`/api`）：`GET /api/harness/menus`、`GET /api/files?path=`、`GET /api/files/:id/download`
+
+## 宿主接入
+
+1. 在 Harness Admin 中注册组件，`componentId` 设为 `file-manage`（与 `HARNESS_COMPONENT_ID` 一致）。
+2. 设置 `HARNESS_ORIGIN` 指向宿主地址，宿主会用一次性 `harness_sso` code 换取本组件会话。
+3. 前端被 iframe 嵌入时自动隐藏侧栏与标签页，只渲染内容区。
+
+## 待办
+
+当前只是壳子，下面这些还没实现：
+
+- 目录树 / 面包屑的路径状态与 `parentId` 维护
+- 文件夹内文件移动、批量操作
+- 文本文件在线预览、图片预览
+- 分页与搜索
+- MCP 端点
