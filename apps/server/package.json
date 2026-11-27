@@ -25,6 +25,9 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "migrate:buckets": "tsx src/scripts/migrate-buckets.ts",
+    "e2e:buckets": "tsx src/scripts/e2e-buckets.ts",
+    "e2e:migrate": "tsx src/scripts/e2e-migrate.ts",
     "db:generate": "pnpm --filter @file-manage/prisma db:generate",
     "db:push": "pnpm --filter @file-manage/prisma db:push"
   },

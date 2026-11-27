@@ -1,30 +1,32 @@
 /* ===== Color Tokens ===== */
 :root {
-  /* Primary */
-  --color-primary: #1890ff;
-  --color-primary-hover: #40a9ff;
-  --color-primary-active: #096dd9;
-  --color-primary-disabled: #f5f5f5;
+  /* Primary —— 与 macOS 系统蓝一致 */
+  --color-primary: #0071e3;
+  --color-primary-hover: #0077ed;
+  --color-primary-active: #0062c4;
+  --color-primary-disabled: #f5f5f7;
 
   /* Semantic */
-  --color-success: #52c41a;
-  --color-warning: #faad14;
-  --color-error: #ff4d4f;
-  --color-info: #1890ff;
+  --color-success: #34c759;
+  --color-warning: #ff9f0a;
+  --color-error: #ff3b30;
+  --color-info: #0071e3;
 
-  /* Neutral */
-  --color-text-primary: #000000d9;
-  --color-text-secondary: #00000073;
-  --color-text-tertiary: #0000045;
-  --color-text-disabled: #00000045;
+  /* Neutral —— Apple 的灰阶 */
+  --color-text-primary: rgba(0, 0, 0, 0.88);
+  --color-text-secondary: rgba(0, 0, 0, 0.56);
+  --color-text-tertiary: rgba(0, 0, 0, 0.4);
+  --color-text-disabled: rgba(0, 0, 0, 0.3);
 
   --color-bg-primary: #ffffff;
-  --color-bg-secondary: #fafafa;
-  --color-bg-tertiary: #f5f5f5;
+  --color-bg-secondary: #f5f5f7;
+  --color-bg-tertiary: #eeeeee;
+  /* 文件画布：比页面底色略浅一档，突出卡片 */
+  --color-bg-canvas: #fbfbfd;
 
-  --color-border: #d9d9d9;
-  --color-border-light: #e8e8e8;
-  --color-border-dark: #bfbfbf;
+  --color-border: #d2d2d7;
+  --color-border-light: #e5e5ea;
+  --color-border-dark: #b8b8bd;
 
   /* Shadows */
   --shadow-sm:
@@ -44,10 +46,10 @@
   --spacing-4xl: 40px;
 
   /* ===== Border Radius ===== */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
   --radius-2xl: 12px;
 
   /* ===== Typography ===== */

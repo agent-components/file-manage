@@ -55,6 +55,56 @@ pnpm dev               # 同时起 web(5174) + server(3002)
 | `pnpm typecheck` | 全量类型检查 |
 | `pnpm test` | 前端单测（vitest） |
 | `pnpm format` | prettier 格式化 |
+| `pnpm --filter @file-manage/server migrate:buckets` | 单桶 → 每用户一桶的数据迁移 |
+| `pnpm --filter @file-manage/server e2e:buckets` | 分桶与隔离的端到端验证 |
+
+## 对象存储：每个用户一个桶
+
+文件存在 MinIO / S3 里，**每个用户独占一个桶**，桶名由用户 id 确定性推导：
+
+```
+<MINIO_BUCKET_PREFIX>-<用户 id 可读片段>-<用户 id 哈希前 16 位>
+例：file-manage-u-alpha-45a01786aec84118
+```
+
+几个要点：
+
+- **桶名确定性**：同一个用户永远解析到同一个桶，因此 `files.storageKey` 只需存对象 key，配合 `ownerId` 就能还原完整位置，数据库不需要新增 bucket 列。
+- **惰性建桶**：用户第一次上传时才建桶，从没存过文件的用户不留下空桶。
+- **哈希后缀**：slug 化会把大量 id 压成同一个值（如 `user-abc` 与 `user_abc`），靠哈希后缀保证桶名不撞。
+- **保留 ownerId 前缀**：key 仍是 `{ownerId}/{path}`。桶已经隔离了，前缀在物理上冗余，但保留它能让历史 `storageKey` 继续有效，也为将来切回共享桶留退路。
+
+相关环境变量：
+
+| 变量 | 说明 |
+| --- | --- |
+| `MINIO_ENDPOINT` | MinIO 地址，如 `http://minio:9000` |
+| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | 应用自身的凭据 |
+| `MINIO_BUCKET_PREFIX` | 用户桶名前缀；不设置则回退到 `MINIO_BUCKET` |
+| `MINIO_BUCKET` | 旧版单桶名，迁移脚本用它定位历史对象 |
+
+### 从旧版单桶迁移
+
+旧版是「单桶 + `{ownerId}/` 前缀」。用迁移脚本把对象搬到各自的桶：
+
+```bash
+# 先干跑看看会搬什么
+MIGRATE_DRY_RUN=1 pnpm --filter @file-manage/server migrate:buckets
+
+# 正式迁移（搬完清空旧桶，保留旧桶本身以便回滚）
+pnpm --filter @file-manage/server migrate:buckets
+```
+
+`MIGRATE_KEEP_OLD=1` 可以搬完不清空旧桶。迁移以数据库里的 `files.storageKey` 为准，幂等可重跑。
+
+### 验证脚本
+
+需要可用的 MinIO 与已建表的 Postgres：
+
+```bash
+pnpm --filter @file-manage/server e2e:buckets   # 分桶、隔离、特殊字符文件名、删桶
+pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的迁移
+```
 
 ## 接口概览
 

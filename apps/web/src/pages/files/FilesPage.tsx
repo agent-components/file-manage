@@ -1,29 +1,39 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Breadcrumb, Button, Dropdown, Input, Modal, Space, Spin, Upload, message } from "antd";
+import { Breadcrumb, Button, Dropdown, Input, Modal, Segmented, Spin, Upload, message } from "antd";
 import {
+  AppstoreOutlined,
   DeleteOutlined,
   EditOutlined,
   FolderAddOutlined,
-  FolderOutlined,
-  FileOutlined,
   MoreOutlined,
+  UnorderedListOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { formatFileSize } from "@file-manage/shared";
+import dayjs from "dayjs";
+import { formatFileSize, type FileListItem } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
 import { errorMessage, fileToBase64 } from "@/utils";
+import { FileTypeGlyph } from "@/components/ui";
 import "@/styles/file-ui.css";
+
+type ViewMode = "grid" | "list";
+
+/** 根目录展示名 */
+const ROOT_LABEL = "我的文件";
 
 export function FilesPage() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [messageApi, contextHolder] = message.useMessage();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [view, setView] = useState<ViewMode>("grid");
 
   const path = searchParams.get("path") ?? "";
   const setPath = (next: string) => {
+    setSelectedId(null);
     if (next) setSearchParams({ path: next });
     else setSearchParams({});
   };
@@ -120,7 +130,7 @@ export function FilesPage() {
 
   const crumbs = useMemo(() => {
     const segments = path ? path.split("/") : [];
-    const items = [{ title: "全部文件", path: "" }];
+    const items = [{ title: ROOT_LABEL, path: "" }];
     let acc = "";
     for (const segment of segments) {
       acc = acc ? `${acc}/${segment}` : segment;
@@ -129,12 +139,43 @@ export function FilesPage() {
     return items;
   }, [path]);
 
+  // 目录优先，同类型按名称自然排序
+  const sortedList = useMemo(
+    () =>
+      [...list].sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === "folder" ? -1 : 1;
+        return a.name.localeCompare(b.name, "zh-CN", { numeric: true, sensitivity: "base" });
+      }),
+    [list]
+  );
+
+  const totalSize = useMemo(
+    () => list.reduce((sum, item) => sum + (item.kind === "file" ? item.size : 0), 0),
+    [list]
+  );
+
+  const itemMenuItems = [
+    { key: "rename", label: "重命名", icon: <EditOutlined /> },
+    { key: "trash", label: "移入回收站", icon: <DeleteOutlined />, danger: true },
+  ];
+
+  const onItemMenuClick = (item: FileListItem, key: string, domEvent: React.SyntheticEvent) => {
+    domEvent.stopPropagation();
+    if (key === "rename") onRename(item.id, item.name);
+    else trashMutation.mutate({ id: item.id });
+  };
+
   return (
     <div className="file-page">
       {contextHolder}
       <div className="file-head">
-        <h1>文件</h1>
-        <p>管理你的文件与目录 · 共 {list.length} 项</p>
+        <div>
+          <h1>{path ? path.split("/").pop() : ROOT_LABEL}</h1>
+          <p>
+            {list.length} 项
+            {totalSize > 0 ? ` · ${formatFileSize(totalSize)}` : ""}
+          </p>
+        </div>
       </div>
 
       <div className="file-toolbar">
@@ -143,9 +184,18 @@ export function FilesPage() {
             title: <a onClick={() => setPath(item.path)}>{item.title}</a>,
           }))}
         />
-        <Space>
+        <div className="file-toolbar-actions">
+          <Segmented
+            className="file-view-switch"
+            value={view}
+            onChange={(value) => setView(value as ViewMode)}
+            options={[
+              { value: "grid", icon: <AppstoreOutlined />, label: "图标" },
+              { value: "list", icon: <UnorderedListOutlined />, label: "列表" },
+            ]}
+          />
           <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
-            新建目录
+            新建文件夹
           </Button>
           <Upload
             showUploadList={false}
@@ -154,63 +204,130 @@ export function FilesPage() {
               return false;
             }}
           >
-            <Button icon={<UploadOutlined />} loading={uploadMutation.isPending}>
-              上传文件
+            <Button type="primary" icon={<UploadOutlined />} loading={uploadMutation.isPending}>
+              上传
             </Button>
           </Upload>
-        </Space>
+        </div>
       </div>
 
       <Spin spinning={isFetching}>
-        {list.length === 0 ? (
-          <div className="file-empty">这个目录还没有文件</div>
-        ) : (
-          <div className="file-list">
-            {list.map((item) => (
-              <div key={item.id} className="file-row">
-                <span className="file-icon">
-                  {item.kind === "folder" ? <FolderOutlined /> : <FileOutlined />}
-                </span>
-                <span
-                  className="file-name"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
+        {sortedList.length === 0 ? (
+          <div className="file-canvas">
+            <div className="file-empty">
+              <span className="file-empty-icon">
+                <FileTypeGlyph name="" kind="folder" size={64} />
+              </span>
+              <span>这个文件夹为空</span>
+            </div>
+          </div>
+        ) : view === "grid" ? (
+          <div className="file-canvas">
+            <div className="file-grid">
+              {sortedList.map((item) => (
+                <div
+                  key={item.id}
+                  className={[
+                    "file-cell",
+                    item.kind === "folder" ? "is-folder" : "",
+                    selectedId === item.id ? "is-selected" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() => setSelectedId(item.id)}
+                  onDoubleClick={() => {
                     if (item.kind === "folder") setPath(item.path);
                   }}
                   onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
+                    if (event.key === "Enter" && item.kind === "folder") setPath(item.path);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  title={item.name}
+                >
+                  <span className="file-cell-icon">
+                    <FileTypeGlyph name={item.name} kind={item.kind} size={52} />
+                  </span>
+                  <span className="file-cell-name">{item.name}</span>
+
+                  <Dropdown
+                    trigger={["click"]}
+                    menu={{
+                      items: itemMenuItems,
+                      onClick: ({ key, domEvent }) => onItemMenuClick(item, key, domEvent),
+                    }}
+                  >
+                    <Button
+                      className="file-cell-action"
+                      type="text"
+                      size="small"
+                      icon={<MoreOutlined />}
+                      aria-label={`${item.name} 的更多操作`}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </Dropdown>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="file-canvas file-canvas--list">
+            <div className="file-list">
+              <div className="file-row file-row--head">
+                <span className="file-row-icon" />
+                <span className="file-name">名称</span>
+                <span className="file-size">大小</span>
+                <span className="file-time">修改时间</span>
+                <span className="file-row-action" />
+              </div>
+              {sortedList.map((item) => (
+                <div
+                  key={item.id}
+                  className={[
+                    "file-row",
+                    item.kind === "folder" ? "is-folder" : "",
+                    selectedId === item.id ? "is-selected" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() => setSelectedId(item.id)}
+                  onDoubleClick={() => {
                     if (item.kind === "folder") setPath(item.path);
                   }}
-                >
-                  {item.name}
-                </span>
-                <span className="file-size">
-                  {item.kind === "folder" ? "-" : formatFileSize(item.size)}
-                </span>
-                <Dropdown
-                  trigger={["click"]}
-                  menu={{
-                    items: [
-                      { key: "rename", label: "重命名", icon: <EditOutlined /> },
-                      {
-                        key: "trash",
-                        label: "移入回收站",
-                        icon: <DeleteOutlined />,
-                        danger: true,
-                      },
-                    ],
-                    onClick: ({ key, domEvent }) => {
-                      domEvent.stopPropagation();
-                      if (key === "rename") onRename(item.id, item.name);
-                      else trashMutation.mutate({ id: item.id });
-                    },
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && item.kind === "folder") setPath(item.path);
                   }}
+                  role="button"
+                  tabIndex={0}
+                  title={item.name}
                 >
-                  <Button type="text" icon={<MoreOutlined />} />
-                </Dropdown>
-              </div>
-            ))}
+                  <span className="file-row-icon">
+                    <FileTypeGlyph name={item.name} kind={item.kind} size={24} />
+                  </span>
+                  <span className="file-name">{item.name}</span>
+                  <span className="file-size">
+                    {item.kind === "folder" ? "—" : formatFileSize(item.size)}
+                  </span>
+                  <span className="file-time">{dayjs(item.updatedAt).format("YYYY-MM-DD HH:mm")}</span>
+                  <Dropdown
+                    trigger={["click"]}
+                    menu={{
+                      items: itemMenuItems,
+                      onClick: ({ key, domEvent }) => onItemMenuClick(item, key, domEvent),
+                    }}
+                  >
+                    <Button
+                      className="file-row-action"
+                      type="text"
+                      size="small"
+                      icon={<MoreOutlined />}
+                      aria-label={`${item.name} 的更多操作`}
+                      onClick={(event) => event.stopPropagation()}
+                    />
+                  </Dropdown>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </Spin>

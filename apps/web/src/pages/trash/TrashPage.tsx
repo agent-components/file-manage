@@ -4,6 +4,7 @@ import { DeleteOutlined, UndoOutlined } from "@ant-design/icons";
 import { formatFileSize } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
 import { errorMessage } from "@/utils";
+import { DeletedFileGlyph } from "@/components/ui";
 import "@/styles/file-ui.css";
 
 export function TrashPage() {
@@ -42,46 +43,58 @@ export function TrashPage() {
     <div className="file-page">
       {contextHolder}
       <div className="file-head">
-        <h1>回收站</h1>
-        <p>已删除的文件 · 共 {list.length} 项</p>
+        <div>
+          <h1>回收站</h1>
+          <p>已删除的文件 · 共 {list.length} 项</p>
+        </div>
       </div>
 
       <Spin spinning={isFetching}>
         {list.length === 0 ? (
-          <div className="file-empty">回收站是空的</div>
+          <div className="file-canvas">
+            <div className="file-empty">
+              <span className="file-empty-icon">
+                <DeletedFileGlyph size={56} />
+              </span>
+              <span>回收站是空的</span>
+            </div>
+          </div>
         ) : (
-          <div className="file-list">
-            {list.map((item) => (
-              <div key={item.id} className="file-row">
-                <span className="file-icon">
-                  <DeleteOutlined />
-                </span>
-                <span className="file-name">{item.name}</span>
-                <span className="file-size">
-                  {item.kind === "folder" ? "-" : formatFileSize(item.size)}
-                </span>
-                <span className="file-actions">
-                  <Button
-                    type="text"
-                    icon={<UndoOutlined />}
-                    onClick={() => restoreMutation.mutate({ id: item.id })}
-                  >
-                    恢复
-                  </Button>
-                  <Popconfirm
-                    title="彻底删除后不可恢复"
-                    okText="删除"
-                    cancelText="取消"
-                    okButtonProps={{ danger: true }}
-                    onConfirm={() => purgeMutation.mutate({ id: item.id })}
-                  >
-                    <Button type="text" danger icon={<DeleteOutlined />}>
-                      彻底删除
+          <div className="file-canvas" style={{ padding: 0 }}>
+            <div className="file-list">
+              {list.map((item) => (
+                <div key={item.id} className="file-row">
+                  <span className="file-row-icon">
+                    <DeletedFileGlyph size={30} />
+                  </span>
+                  <span className="file-name">{item.name}</span>
+                  <span className="file-size">
+                    {item.kind === "folder" ? "-" : formatFileSize(item.size)}
+                  </span>
+                  <span className="file-actions">
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<UndoOutlined />}
+                      onClick={() => restoreMutation.mutate({ id: item.id })}
+                    >
+                      恢复
                     </Button>
-                  </Popconfirm>
-                </span>
-              </div>
-            ))}
+                    <Popconfirm
+                      title="彻底删除后不可恢复"
+                      okText="删除"
+                      cancelText="取消"
+                      okButtonProps={{ danger: true }}
+                      onConfirm={() => purgeMutation.mutate({ id: item.id })}
+                    >
+                      <Button type="text" size="small" danger icon={<DeleteOutlined />}>
+                        彻底删除
+                      </Button>
+                    </Popconfirm>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </Spin>

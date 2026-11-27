@@ -65,7 +65,10 @@ export async function listChildren(ownerId: string, parentPath: string): Promise
   // 只保留直接子级：prefix + "/" + name === path
   return rows
     .filter((row) => {
-      const parent = row.path.slice(0, row.path.lastIndexOf("/"));
+      const separator = row.path.lastIndexOf("/");
+      // 根目录下的文件没有 "/"，其父路径为空串。
+      // 注意 lastIndexOf 返回 -1 时 slice(0, -1) 会砍掉最后一个字符，必须特判。
+      const parent = separator < 0 ? "" : row.path.slice(0, separator);
       return parent === prefix;
     })
     .map(toFileListItem);
@@ -166,7 +169,11 @@ export async function uploadFile(
 }
 
 /** 重命名文件或目录。 */
-export async function renameFile(ownerId: string, id: string, nextName: string): Promise<FileListItem> {
+export async function renameFile(
+  ownerId: string,
+  id: string,
+  nextName: string
+): Promise<FileListItem> {
   const cleanName = nextName.trim();
   if (!cleanName) throw new FileError("名称不能为空");
   if (cleanName.includes("/")) throw new FileError("名称不能包含 /");
