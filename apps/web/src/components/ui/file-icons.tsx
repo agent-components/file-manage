@@ -220,7 +220,10 @@ function VideoIcon({ size }: { size: IconSize }) {
   );
 }
 
-/** 通用文档图标：白纸 + 折角 + 彩色扩展名标签。 */
+/**
+ * Finder 图标视图风格：圆角白纸 + 正文线条预览。
+ * 外层灰色圆角底由 CSS（.file-cell-icon）提供，贴近 macOS 缩略图容器。
+ */
 function DocumentIcon({
   size,
   color,
@@ -232,30 +235,43 @@ function DocumentIcon({
 }) {
   const gid = useId().replace(/:/g, "");
   return (
-    <svg width={size} height={size} viewBox="0 0 64 80" fill="none" role="img">
+    <svg width={size} height={size} viewBox="0 0 48 60" fill="none" role="img">
       <defs>
-        <linearGradient id={`pg${gid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#eceef1" />
-        </linearGradient>
+        <filter id={`ds${gid}`} x="-20%" y="-10%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="0.8" stdDeviation="0.8" floodOpacity="0.12" />
+        </filter>
       </defs>
-      <path
-        d="M6 2h30l20 20v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
-        fill={`url(#pg${gid})`}
-        stroke="#d3d6db"
+      <rect
+        x="4"
+        y="2"
+        width="40"
+        height="56"
+        rx="5"
+        fill="#ffffff"
+        stroke="#d8d8de"
+        strokeWidth="0.75"
+        filter={`url(#ds${gid})`}
       />
-      <path d="M36 2l20 20H40a4 4 0 0 1-4-4V2Z" fill="#dfe3e8" stroke="#d3d6db" />
-      {/* 扩展名标签 */}
-      <rect x="9" y="55" width="46" height="16" rx="3" fill={color} />
+      {/* 模拟正文预览行 */}
+      <g fill="#c5c5ca">
+        <rect x="11" y="12" width="26" height="2.2" rx="1.1" />
+        <rect x="11" y="18" width="22" height="2.2" rx="1.1" />
+        <rect x="11" y="24" width="24" height="2.2" rx="1.1" />
+        <rect x="11" y="30" width="18" height="2.2" rx="1.1" />
+        <rect x="11" y="36" width="21" height="2.2" rx="1.1" />
+      </g>
+      {/* 底部小扩展名条，不抢缩略图主体 */}
+      <rect x="11" y="44" width="26" height="8" rx="2" fill={color} />
       <text
-        x="32"
-        y="66.5"
+        x="24"
+        y="50"
         textAnchor="middle"
+        dominantBaseline="middle"
         fontFamily="-apple-system, 'SF Pro Text', 'PingFang SC', sans-serif"
-        fontSize="10"
+        fontSize="6.5"
         fontWeight="700"
         fill="#ffffff"
-        letterSpacing="0.2"
+        letterSpacing="0.3"
       >
         {label}
       </text>

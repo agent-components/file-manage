@@ -43,24 +43,20 @@ export function TrashPage() {
     <div className="file-page">
       {contextHolder}
       <div className="file-head">
-        <div>
-          <h1>回收站</h1>
-          <p>已删除的文件 · 共 {list.length} 项</p>
-        </div>
+        <h1>回收站</h1>
+        <p>{list.length} 项</p>
       </div>
 
-      <Spin spinning={isFetching}>
-        {list.length === 0 ? (
-          <div className="file-canvas">
+      <div className="file-canvas" style={list.length === 0 ? undefined : { padding: 0 }}>
+        <Spin spinning={isFetching}>
+          {list.length === 0 ? (
             <div className="file-empty">
               <span className="file-empty-icon">
                 <DeletedFileGlyph size={56} />
               </span>
               <span>回收站是空的</span>
             </div>
-          </div>
-        ) : (
-          <div className="file-canvas" style={{ padding: 0 }}>
+          ) : (
             <div className="file-list">
               {list.map((item) => (
                 <div key={item.id} className="file-row">
@@ -95,9 +91,9 @@ export function TrashPage() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-      </Spin>
+          )}
+        </Spin>
+      </div>
     </div>
   );
 }

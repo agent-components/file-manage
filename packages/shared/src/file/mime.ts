@@ -1,16 +1,51 @@
 /** 常见扩展名 -> MIME 类型 */
 const MIME_BY_EXT: Record<string, string> = {
   txt: "text/plain",
+  log: "text/plain",
   md: "text/markdown",
+  markdown: "text/markdown",
   json: "application/json",
   xml: "application/xml",
   csv: "text/csv",
   html: "text/html",
+  htm: "text/html",
   css: "text/css",
+  scss: "text/x-scss",
+  less: "text/x-less",
   js: "text/javascript",
-  ts: "text/plain",
+  mjs: "text/javascript",
+  cjs: "text/javascript",
+  jsx: "text/jsx",
+  ts: "text/typescript",
+  tsx: "text/tsx",
+  vue: "text/x-vue",
+  php: "application/x-httpd-php",
+  py: "text/x-python",
+  rb: "text/x-ruby",
+  go: "text/x-go",
+  rs: "text/x-rust",
+  java: "text/x-java-source",
+  c: "text/x-c",
+  h: "text/x-c",
+  cpp: "text/x-c++",
+  hpp: "text/x-c++",
+  cs: "text/x-csharp",
+  sh: "application/x-sh",
+  bash: "application/x-sh",
+  zsh: "application/x-sh",
+  fish: "application/x-sh",
+  ps1: "application/x-powershell",
+  bat: "application/x-bat",
+  cmd: "application/x-bat",
+  sql: "application/sql",
   yml: "text/yaml",
   yaml: "text/yaml",
+  toml: "application/toml",
+  ini: "text/plain",
+  conf: "text/plain",
+  env: "text/plain",
+  gitignore: "text/plain",
+  dockerfile: "text/plain",
   pdf: "application/pdf",
   zip: "application/zip",
   tar: "application/x-tar",
@@ -45,12 +80,121 @@ export function guessContentType(name: string): string {
 /** 根据 MIME 类型判断是否为纯文本（可在线预览）。 */
 export function isTextualContentType(contentType: string | null | undefined): boolean {
   if (!contentType) return false;
+  const mime = contentType.toLowerCase();
   return (
-    contentType.startsWith("text/") ||
-    contentType === "application/json" ||
-    contentType === "application/xml" ||
-    contentType === "application/javascript"
+    mime.startsWith("text/") ||
+    mime === "application/json" ||
+    mime === "application/xml" ||
+    mime === "application/javascript" ||
+    mime === "application/typescript" ||
+    mime === "application/sql" ||
+    mime === "application/toml" ||
+    mime === "application/x-sh" ||
+    mime === "application/x-httpd-php" ||
+    mime === "application/x-powershell" ||
+    mime === "application/x-bat" ||
+    mime.endsWith("+json") ||
+    mime.endsWith("+xml")
   );
+}
+
+/** 浏览器内可预览的类型：markdown / 纯文本 / 表格 / Word / 图片 / PDF */
+export type PreviewKind = "markdown" | "text" | "spreadsheet" | "docx" | "image" | "pdf";
+
+const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico"]);
+
+const SPREADSHEET_EXTS = new Set(["xlsx", "xls", "xlsm", "xlsb"]);
+
+/** OOXML Word（.docx）；旧版 .doc 也归入此类，由前端给出不支持提示 */
+const DOCX_EXTS = new Set(["docx", "doc"]);
+
+const DOCX_MIME =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** 以源码/纯文本方式预览的扩展名（不含 markdown） */
+const TEXT_EXTS = new Set([
+  "txt",
+  "log",
+  "json",
+  "xml",
+  "csv",
+  "html",
+  "htm",
+  "css",
+  "scss",
+  "less",
+  "js",
+  "mjs",
+  "cjs",
+  "jsx",
+  "ts",
+  "tsx",
+  "vue",
+  "php",
+  "py",
+  "rb",
+  "go",
+  "rs",
+  "java",
+  "c",
+  "h",
+  "cpp",
+  "hpp",
+  "cs",
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "ps1",
+  "bat",
+  "cmd",
+  "sql",
+  "yml",
+  "yaml",
+  "toml",
+  "ini",
+  "conf",
+  "env",
+  "gitignore",
+  "dockerfile",
+]);
+
+/** 根据文件名与 MIME 推断预览类型；不支持时返回 null。 */
+export function getPreviewKind(
+  name: string,
+  contentType?: string | null
+): PreviewKind | null {
+  const ext = fileExtension(name);
+  const base = (name.split("/").pop() ?? name).toLowerCase();
+  const mime = (contentType || "").toLowerCase();
+
+  if (ext === "md" || ext === "markdown" || mime === "text/markdown") return "markdown";
+  if (ext === "pdf" || mime === "application/pdf") return "pdf";
+  if (IMAGE_EXTS.has(ext) || mime.startsWith("image/")) return "image";
+  if (
+    SPREADSHEET_EXTS.has(ext) ||
+    mime.includes("spreadsheet") ||
+    mime === "application/vnd.ms-excel"
+  ) {
+    return "spreadsheet";
+  }
+  if (
+    DOCX_EXTS.has(ext) ||
+    mime === DOCX_MIME ||
+    mime === "application/msword"
+  ) {
+    return "docx";
+  }
+  if (
+    TEXT_EXTS.has(ext) ||
+    base === "dockerfile" ||
+    base === ".gitignore" ||
+    base === ".env" ||
+    isTextualContentType(mime)
+  ) {
+    return "text";
+  }
+  return null;
 }
 
 /** 把字节数格式化为可读文案。 */

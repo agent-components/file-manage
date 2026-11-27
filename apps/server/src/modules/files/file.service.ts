@@ -261,6 +261,18 @@ export async function moveToTrash(ownerId: string, id: string): Promise<FileList
   return toFileListItem(updated);
 }
 
+/** 批量移入回收站。 */
+export async function moveManyToTrash(ownerId: string, ids: string[]): Promise<{ count: number }> {
+  const uniqueIds = [...new Set(ids.filter(Boolean))];
+  if (uniqueIds.length === 0) return { count: 0 };
+
+  const result = await prisma.file.updateMany({
+    where: { ownerId, id: { in: uniqueIds }, deletedAt: null },
+    data: { deletedAt: new Date(), updatedAt: new Date() },
+  });
+  return { count: result.count };
+}
+
 /** 从回收站恢复。 */
 export async function restoreFile(ownerId: string, id: string): Promise<FileListItem> {
   const row = await prisma.file.findFirst({ where: { id, ownerId } });

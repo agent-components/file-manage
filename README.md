@@ -14,14 +14,16 @@ file-manage/
 │   │       ├── modules/
 │   │       │   ├── auth/            # 账号密码 + 宿主 SSO
 │   │       │   ├── files/           # 文件业务
-│   │       │   └── harness/         # 宿主菜单转发
-│   │       ├── http/openapi/        # REST 兼容层
+│   │       │   └── harness/         # 宿主菜单 / 工具清单
+│   │       ├── shared/              # tool-definitions 等
+│   │       ├── http/                # Harness + REST（/api/files）
+│   │       ├── mcp/                 # Streamable HTTP MCP（MCP_ENABLED）
 │   │       └── trpc/                # tRPC 路由
 │   └── web/             # Vite + React + antd
 │       └── src/
 │           ├── app/                 # App / AppShell / AuthGuard
 │           ├── pages/               # 文件列表、回收站、登录
-│           ├── components/          # 通用 UI
+│           ├── components/          # 通用 UI（含接入 MCP 浮层）
 │           ├── services/            # tRPC client / 鉴权
 │           └── styles/
 ├── packages/
@@ -114,20 +116,34 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
 ## 接口概览
 
 - tRPC（`/trpc`）：`auth.*`（登录/登出/me/sso）、`file.*`（list/trash/createFolder/uploadBase64/rename/trashOne/restore/purge）
-- REST（`/api`）：`GET /api/harness/menus`、`GET /api/files?path=`、`GET /api/files/:id/download`
+- Harness（公开、无需登录）：
+  - `GET /api/harness/menus` → `{ menus }`
+  - `GET /api/harness/tools` → `{ tools }`（name / description / method / path / inputSchema）
+- REST（需 Bearer，与 tools 的 `path` 一致，前缀沿用已有 `/api/files`）：
+  - `GET /api/files`、`GET /api/files/trash`
+  - `POST /api/files`（上传 base64）、`POST /api/files/folders`
+  - `GET /api/files/:id/download`、`PUT /api/files/:id`
+  - `POST /api/files/:id/trash`、`POST /api/files/:id/restore`、`DELETE /api/files/:id`
+- MCP（`MCP_ENABLED=1` 时注册）：`POST /mcp`（Streamable HTTP，无状态；`Authorization: Bearer <token>`）
+
+工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，Harness 与 MCP 共用。
+
+## MCP
+
+1. 在 `.env` 设 `MCP_ENABLED=1`（见 `.env.example`）。
+2. 启动后 `POST http://localhost:3002/mcp`；本地 Vite 已代理 `/mcp` → server。
+3. 登录后在用户菜单点「接入 MCP」，复制带 Bearer 的配置；server 名为 `file-manage`。
+4. 也可设 `VITE_MCP_URL` 覆盖前端展示的 MCP 地址。
 
 ## 宿主接入
 
 1. 在 Harness Admin 中注册组件，`componentId` 设为 `file-manage`（与 `HARNESS_COMPONENT_ID` 一致）。
 2. 设置 `HARNESS_ORIGIN` 指向宿主地址，宿主会用一次性 `harness_sso` code 换取本组件会话。
-3. 前端被 iframe 嵌入时自动隐藏侧栏与标签页，只渲染内容区。
+3. 宿主可拉取 `GET /api/harness/menus` 与 `GET /api/harness/tools` 发现菜单与可调用 REST。
+4. 前端被 iframe 嵌入时自动隐藏侧栏与标签页，只渲染内容区。
 
 ## 待办
 
-当前只是壳子，下面这些还没实现：
-
 - 目录树 / 面包屑的路径状态与 `parentId` 维护
 - 文件夹内文件移动、批量操作
-- 文本文件在线预览、图片预览
 - 分页与搜索
-- MCP 端点

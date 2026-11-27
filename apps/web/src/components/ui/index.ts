@@ -13,3 +13,4 @@ export {
 // Layout components
 export { FilesLogo } from "../layout/FilesLogo";
 export { HarnessOpenNotice } from "../layout/HarnessOpenNotice";
+export { McpConnectFloat } from "../layout/McpConnectFloat";

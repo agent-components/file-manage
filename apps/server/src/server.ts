@@ -10,6 +10,7 @@ import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import { config, isTest } from "./config/env.js";
 import { registerOpenApiRoutes } from "./http/openapi/index.js";
+import { registerMcpRoutes } from "./mcp/routes.js";
 import { appRouter, createContext } from "./trpc/router.js";
 
 /**
@@ -20,9 +21,9 @@ const webDistDir =
   process.env.WEB_DIST_DIR?.trim() ||
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/dist");
 
-const API_PREFIXES = ["/trpc", "/api"];
+const API_PREFIXES = ["/trpc", "/api", "/mcp"];
 
-/** 组装 Fastify 实例：挂载 tRPC、REST 兼容层。 */
+/** 组装 Fastify 实例：挂载 tRPC、REST 兼容层，以及可选 MCP 端点。 */
 export async function buildServer() {
   const app = Fastify({
     logger: !isTest,
@@ -64,6 +65,10 @@ export async function buildServer() {
   });
 
   await registerOpenApiRoutes(app);
+
+  if (config.mcpEnabled) {
+    await registerMcpRoutes(app);
+  }
 
   // 生产部署由本服务同时提供前端静态文件；SPA 路由回退到 index.html。
   if (existsSync(webDistDir)) {

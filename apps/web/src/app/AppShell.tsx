@@ -11,7 +11,7 @@ import {
 } from "listpage-components";
 import { logoutRequest, type ClientUser } from "@/services";
 import { usePersistedProTheme } from "@/hooks";
-import { FilesLogo, FileMark, TrashMark } from "@/components/ui";
+import { FilesLogo, FileMark, McpConnectFloat, TrashMark } from "@/components/ui";
 import { isEmbeddedFrame } from "@/utils";
 import { AuthGuard } from "@/app";
 import { HARNESS_MENUS } from "@file-manage/shared";
@@ -70,6 +70,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
   const location = useLocation();
   const navigate = useNavigate();
   const { appProviderProps, sidebarTheme, themeUserProfileItem } = usePersistedProTheme();
+  const [mcpOpen, setMcpOpen] = useState(false);
 
   const pathname = location.pathname;
 
@@ -130,7 +131,14 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
         tabs={layoutTabs}
         userProfile={{
           name: user?.displayName || user?.account || "未登录",
-          items: [themeUserProfileItem],
+          items: [
+            {
+              key: "mcp-connect",
+              label: "接入 MCP",
+              onClick: () => setMcpOpen(true),
+            },
+            themeUserProfileItem,
+          ],
           logout: {
             key: "logout",
             label: "退出登录",
@@ -142,6 +150,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
       >
         {children}
       </Layout>
+      <McpConnectFloat open={mcpOpen} onClose={() => setMcpOpen(false)} />
     </AppProvider>
   );
 }

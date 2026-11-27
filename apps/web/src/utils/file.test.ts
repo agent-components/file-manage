@@ -3,6 +3,7 @@ import {
   basename,
   fileExtension,
   formatFileSize,
+  getPreviewKind,
   guessContentType,
   isPathInside,
   joinPath,
@@ -54,5 +55,23 @@ describe("mime utils", () => {
     expect(formatFileSize(512)).toBe("512 B");
     expect(formatFileSize(1024)).toBe("1.0 KB");
     expect(formatFileSize(1024 * 1024 * 5)).toBe("5.0 MB");
+  });
+
+  it("detects preview kinds", () => {
+    expect(getPreviewKind("a.md")).toBe("markdown");
+    expect(getPreviewKind("a.PNG")).toBe("image");
+    expect(getPreviewKind("doc.pdf")).toBe("pdf");
+    expect(getPreviewKind("notes.txt")).toBe("text");
+    expect(getPreviewKind("run.sh")).toBe("text");
+    expect(getPreviewKind("app.js")).toBe("text");
+    expect(getPreviewKind("index.php")).toBe("text");
+    expect(getPreviewKind("book.xlsx")).toBe("spreadsheet");
+    expect(getPreviewKind("old.xls")).toBe("spreadsheet");
+    expect(getPreviewKind("report.docx")).toBe("docx");
+    expect(getPreviewKind("legacy.doc")).toBe("docx");
+    expect(
+      getPreviewKind("x.bin", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    ).toBe("docx");
+    expect(getPreviewKind("a.zip")).toBeNull();
   });
 });

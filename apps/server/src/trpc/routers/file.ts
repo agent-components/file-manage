@@ -4,6 +4,7 @@ import {
   createFolder,
   listChildren,
   listTrash,
+  moveManyToTrash,
   moveToTrash,
   purgeFile,
   renameFile,
@@ -55,6 +56,11 @@ export const fileRouter = router({
   trashOne: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(({ ctx, input }) => moveToTrash(ctx.user.id, input.id)),
+
+  /** 批量移入回收站 */
+  trashMany: protectedProcedure
+    .input(z.object({ ids: z.array(z.string()).min(1).max(500) }))
+    .mutation(({ ctx, input }) => moveManyToTrash(ctx.user.id, input.ids)),
 
   /** 从回收站恢复 */
   restore: protectedProcedure
