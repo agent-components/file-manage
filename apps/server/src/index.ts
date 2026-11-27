@@ -1,4 +1,5 @@
 import "dotenv/config";
+import "./config/load-env.js";
 import { config } from "./config/env.js";
 import { buildServer } from "./server.js";
 

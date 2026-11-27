@@ -1,10 +1,21 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Breadcrumb, Button, Dropdown, Input, Modal, Segmented, Spin, Upload, message } from "antd";
+import {
+  Breadcrumb,
+  Button,
+  Dropdown,
+  Input,
+  Modal,
+  Segmented,
+  Space,
+  Spin,
+  message,
+} from "antd";
 import {
   AppstoreOutlined,
   DeleteOutlined,
+  DownOutlined,
   EditOutlined,
   FolderAddOutlined,
   MoreOutlined,
@@ -22,6 +33,29 @@ type ViewMode = "grid" | "list";
 
 /** 根目录展示名 */
 const ROOT_LABEL = "我的文件";
+
+type PendingUpload = { file: File; relativePath: string };
+
+/** 递归展开拖入的文件/目录，保留相对路径。readEntries 单次最多 100 条，需循环读完。 */
+async function readEntry(entry: FileSystemEntry, prefix: string, out: PendingUpload[]) {
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) => {
+      (entry as FileSystemFileEntry).file(resolve, reject);
+    });
+    out.push({ file, relativePath: prefix ? `${prefix}/${file.name}` : file.name });
+    return;
+  }
+  if (!entry.isDirectory) return;
+  const dirPrefix = prefix ? `${prefix}/${entry.name}` : entry.name;
+  const reader = (entry as FileSystemDirectoryEntry).createReader();
+  for (;;) {
+    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+      reader.readEntries(resolve, reject);
+    });
+    if (batch.length === 0) break;
+    for (const child of batch) await readEntry(child, dirPrefix, out);
+  }
+}
 
 export function FilesPage() {
   const trpc = useTRPC();
@@ -45,15 +79,7 @@ export function FilesPage() {
     void queryClient.invalidateQueries({ queryKey: trpc.file.pathKey() });
   };
 
-  const uploadMutation = useMutation(
-    trpc.file.uploadBase64.mutationOptions({
-      onSuccess: () => {
-        invalidate();
-        messageApi.success("上传成功");
-      },
-      onError: (error) => messageApi.error(errorMessage(error, "上传失败")),
-    })
-  );
+  const uploadMutation = useMutation(trpc.file.uploadBase64.mutationOptions());
 
   const createFolderMutation = useMutation(
     trpc.file.createFolder.mutationOptions({
@@ -85,9 +111,109 @@ export function FilesPage() {
     })
   );
 
-  const onUpload = async (file: File) => {
-    const base64 = await fileToBase64(file);
-    uploadMutation.mutate({ path, filename: file.name, contentType: file.type, base64 });
+  // 统一上传队列：文件 / 多选文件 / 目录 / 拖拽混合，都走同一条串行流程
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
+  const uploadQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const uploadStatsRef = useRef({ pending: 0, done: 0, failed: 0 });
+
+  useEffect(() => {
+    // 目录选择依赖 input 上的非标准属性，React 不直接支持
+    folderInputRef.current?.setAttribute("webkitdirectory", "");
+    folderInputRef.current?.setAttribute("directory", "");
+  }, []);
+
+  const enqueueUploads = (items: PendingUpload[]) => {
+    if (items.length === 0) return;
+    const stats = uploadStatsRef.current;
+    stats.pending += items.length;
+    setUploading(true);
+
+    for (const item of items) {
+      uploadQueueRef.current = uploadQueueRef.current.then(async () => {
+        try {
+          const base64 = await fileToBase64(item.file);
+          await uploadMutation.mutateAsync({
+            path,
+            filename: item.relativePath,
+            contentType: item.file.type,
+            base64,
+          });
+          stats.done += 1;
+        } catch (error) {
+          stats.failed += 1;
+          messageApi.error(errorMessage(error, `${item.file.name} 上传失败`));
+        } finally {
+          stats.pending -= 1;
+          if (stats.pending === 0) {
+            setUploading(false);
+            invalidate();
+            if (stats.done > 0) {
+              messageApi.success(
+                `已上传 ${stats.done} 个文件${stats.failed > 0 ? `，${stats.failed} 个失败` : ""}`
+              );
+            }
+            uploadStatsRef.current = { pending: 0, done: 0, failed: 0 };
+          }
+        }
+      });
+    }
+  };
+
+  const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    // 清空 value，允许下次重复选择同一批文件
+    event.target.value = "";
+    enqueueUploads(
+      files.map((file) => ({
+        file,
+        relativePath:
+          (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name,
+      }))
+    );
+  };
+
+  // 拖拽：浏览器里唯一能同时混入文件和目录的方式
+  const [dragging, setDragging] = useState(false);
+  const dragDepthRef = useRef(0);
+
+  const onDragAreaEnter = (event: React.DragEvent) => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    dragDepthRef.current += 1;
+    setDragging(true);
+  };
+
+  const onDragAreaOver = (event: React.DragEvent) => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+  };
+
+  const onDragAreaLeave = () => {
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setDragging(false);
+  };
+
+  const onDragAreaDrop = async (event: React.DragEvent) => {
+    event.preventDefault();
+    dragDepthRef.current = 0;
+    setDragging(false);
+
+    const entries = Array.from(event.dataTransfer.items)
+      .map((item) => item.webkitGetAsEntry?.() ?? null)
+      .filter((entry): entry is FileSystemEntry => Boolean(entry));
+
+    if (entries.length > 0) {
+      const pending: PendingUpload[] = [];
+      for (const entry of entries) await readEntry(entry, "", pending);
+      enqueueUploads(pending);
+      return;
+    }
+
+    enqueueUploads(
+      Array.from(event.dataTransfer.files).map((file) => ({ file, relativePath: file.name }))
+    );
   };
 
   const onCreateFolder = () => {
@@ -166,8 +292,17 @@ export function FilesPage() {
   };
 
   return (
-    <div className="file-page">
+    <div
+      className="file-page"
+      onDragEnter={onDragAreaEnter}
+      onDragOver={onDragAreaOver}
+      onDragLeave={onDragAreaLeave}
+      onDrop={(event) => {
+        void onDragAreaDrop(event);
+      }}
+    >
       {contextHolder}
+      {dragging ? <div className="file-dropzone">松开鼠标，上传到当前目录</div> : null}
       <div className="file-head">
         <div>
           <h1>{path ? path.split("/").pop() : ROOT_LABEL}</h1>
@@ -186,7 +321,6 @@ export function FilesPage() {
         />
         <div className="file-toolbar-actions">
           <Segmented
-            className="file-view-switch"
             value={view}
             onChange={(value) => setView(value as ViewMode)}
             options={[
@@ -197,17 +331,38 @@ export function FilesPage() {
           <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
             新建文件夹
           </Button>
-          <Upload
-            showUploadList={false}
-            beforeUpload={(file) => {
-              void onUpload(file);
-              return false;
-            }}
-          >
-            <Button type="primary" icon={<UploadOutlined />} loading={uploadMutation.isPending}>
+          <Space.Compact>
+            <Button
+              type="primary"
+              icon={<UploadOutlined />}
+              loading={uploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
               上传
             </Button>
-          </Upload>
+            <Dropdown
+              trigger={["click"]}
+              menu={{
+                items: [
+                  { key: "files", label: "选择文件（可多选）" },
+                  { key: "folder", label: "选择文件夹" },
+                ],
+                onClick: ({ key }) => {
+                  if (key === "files") fileInputRef.current?.click();
+                  else folderInputRef.current?.click();
+                },
+              }}
+            >
+              <Button
+                type="primary"
+                icon={<DownOutlined />}
+                aria-label="更多上传方式"
+                loading={uploading}
+              />
+            </Dropdown>
+          </Space.Compact>
+          <input ref={fileInputRef} type="file" multiple hidden onChange={onInputChange} />
+          <input ref={folderInputRef} type="file" multiple hidden onChange={onInputChange} />
         </div>
       </div>
 

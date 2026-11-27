@@ -112,7 +112,48 @@ export async function createFolder(
   return toFileListItem(row);
 }
 
-/** 上传文件；同名时覆盖旧版本。 */
+/** 逐个确保目录链存在（上传目录时自动补建中间目录）。 */
+async function ensureFolders(ownerId: string, dirPath: string): Promise<void> {
+  const segments = normalizePath(dirPath).split("/").filter(Boolean);
+  let acc = "";
+  for (const segment of segments) {
+    acc = acc ? `${acc}/${segment}` : segment;
+    const existing = await prisma.file.findUnique({
+      where: { ownerId_path: { ownerId, path: acc } },
+    });
+    if (!existing) {
+      try {
+        await prisma.file.create({
+          data: {
+            ownerId,
+            path: acc,
+            name: segment,
+            kind: "FOLDER",
+            parentId: null,
+            updatedAt: new Date(),
+          },
+        });
+      } catch (error) {
+        // 并发上传同一目录时唯一约束可能冲突，确认目录已存在即可。
+        const code = (error as { code?: string }).code;
+        if (code !== "P2002") throw error;
+      }
+      continue;
+    }
+    if (existing.kind !== "FOLDER") {
+      throw new FileError(`路径冲突：${acc} 已存在同名文件`);
+    }
+    // 目录在回收站里时顺带恢复，避免文件被放进看不见的目录。
+    if (existing.deletedAt) {
+      await prisma.file.update({
+        where: { id: existing.id },
+        data: { deletedAt: null, updatedAt: new Date() },
+      });
+    }
+  }
+}
+
+/** 上传文件；同名时覆盖旧版本。名称可带 /，用于目录上传时自动补建中间目录。 */
 export async function uploadFile(
   ownerId: string,
   parentPath: string,
@@ -120,11 +161,21 @@ export async function uploadFile(
   body: Buffer,
   contentType?: string
 ): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
-  const cleanName = name.trim();
-  if (!cleanName) throw new FileError("文件名不能为空");
-  if (cleanName.includes("/")) throw new FileError("文件名不能包含 /");
+  const rawName = name.trim().replace(/\\/g, "/");
+  if (!rawName) throw new FileError("文件名不能为空");
 
-  const path = joinPath(parentPath, cleanName);
+  const segments = normalizePath(rawName).split("/").filter(Boolean);
+  if (segments.some((segment) => segment === "." || segment === "..")) {
+    throw new FileError("文件名不合法");
+  }
+  const cleanName = segments.pop();
+  if (!cleanName) throw new FileError("文件名不能为空");
+
+  const dir = segments.join("/");
+  const targetParent = dir ? joinPath(parentPath, dir) : normalizePath(parentPath);
+  if (dir) await ensureFolders(ownerId, targetParent);
+
+  const path = joinPath(targetParent, cleanName);
   const resolvedType = contentType?.trim() || guessContentType(cleanName);
   const sha256 = createHash("sha256").update(body).digest("hex");
   const key = objectKey(ownerId, path);

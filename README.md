@@ -58,9 +58,14 @@ pnpm dev               # 同时起 web(5174) + server(3002)
 | `pnpm --filter @file-manage/server migrate:buckets` | 单桶 → 每用户一桶的数据迁移 |
 | `pnpm --filter @file-manage/server e2e:buckets` | 分桶与隔离的端到端验证 |
 
-## 对象存储：每个用户一个桶
+## 对象存储：每用户一桶 / 共享桶
 
-文件存在 MinIO / S3 里，**每个用户独占一个桶**，桶名由用户 id 确定性推导：
+两种模式，由 `MINIO_BUCKET` 决定：
+
+- **默认（不设置 `MINIO_BUCKET`）**：每个用户惰性建一个桶，适合凭据具备 `CreateBucket` 权限的场景。
+- **共享桶（设置 `MINIO_BUCKET`）**：所有用户共用一个桶，对象 key 仍以 `{ownerId}/` 前缀隔离。托管对象存储（如 Sealos 对象存储）通常只授予已有桶的读写权限，这时用这个模式。
+
+下面按「每用户一桶」说明。文件存在 MinIO / S3 里，**每个用户独占一个桶**，桶名由用户 id 确定性推导：
 
 ```
 <MINIO_BUCKET_PREFIX>-<用户 id 可读片段>-<用户 id 哈希前 16 位>

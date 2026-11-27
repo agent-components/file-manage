@@ -53,6 +53,14 @@
   gap: 8px;
 }
 
+/* 视图切换：补一个可见的容器外壳，避免看起来像零散按钮拼在一起 */
+.file-toolbar-actions .ant-segmented {
+  padding: 2px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+}
+
 .file-toolbar .ant-breadcrumb {
   font-size: 13px;
 }
@@ -298,9 +306,27 @@
   opacity: 1;
 }
 
-/* 视图切换：列表 / 图标 */
-.file-view-switch.ant-segmented {
-  padding: 2px;
+/* 拖拽上传的落区提示 */
+.file-dropzone {
+  position: absolute;
+  inset: 4px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--color-primary);
+  border-radius: 12px;
+  background: rgba(0, 113, 227, 0.06);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.theme-deep-space-cyan .file-dropzone {
+  background: rgba(0, 212, 170, 0.1);
+  border-color: #00d4aa;
+  color: #00d4aa;
 }
 
 /* ===== 空状态 ===== */
@@ -386,4 +412,8 @@
 .theme-deep-space-cyan .file-row--head,
 .theme-deep-space-cyan .file-row--head:hover {
   background: #1b2534;
+}
+
+.theme-deep-space-cyan .file-toolbar-actions .ant-segmented {
+  border-color: #38424f;
 }

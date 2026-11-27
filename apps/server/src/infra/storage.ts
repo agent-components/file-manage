@@ -33,7 +33,15 @@ export function getS3Client() {
 }
 
 /**
- * 桶名前缀：所有用户桶都以它开头，方便识别与批量运维。
+ * 共享桶模式：设置 MINIO_BUCKET 后所有用户共用一个桶，用 `ownerId/` key 前缀隔离。
+ * 不设置时按用户惰性建桶（需要 S3 凭据具备 CreateBucket 权限）。
+ */
+export function getSharedBucket(): string | null {
+  return process.env.MINIO_BUCKET?.trim() || null;
+}
+
+/**
+ * 桶名前缀（仅按用户建桶时使用）：
  * 优先取 MINIO_BUCKET_PREFIX，未设置时回退到 MINIO_BUCKET（兼容旧配置）。
  */
 export function getBucketPrefix(): string {
@@ -42,11 +50,14 @@ export function getBucketPrefix(): string {
 }
 
 /**
- * 用户的桶名 —— 由 ownerId 确定性推导，因此无需在数据库里额外存 bucket 列。
- * 命名规则见 `@file-manage/shared` 的 `bucketNameForUser`。
+ * 用户实际写入的桶名。
+ *
+ * 共享桶模式下固定返回 MINIO_BUCKET；否则由 ownerId 确定性推导，
+ * 因此无需在数据库里额外存 bucket 列。命名规则见 `@file-manage/shared` 的
+ * `bucketNameForUser`。
  */
 export function bucketNameFor(ownerId: string): string {
-  return bucketNameForUser(ownerId, getBucketPrefix());
+  return getSharedBucket() ?? bucketNameForUser(ownerId, getBucketPrefix());
 }
 
 /** 已确认存在的桶，避免每次写操作都打一次 HeadBucket。 */
@@ -73,6 +84,15 @@ async function bucketExists(bucket: string): Promise<boolean> {
 export async function ensureBucket(ownerId: string): Promise<string> {
   const bucket = bucketNameFor(ownerId);
   if (readyBuckets.has(bucket)) return bucket;
+
+  // 共享桶需提前在控制台创建，这里只校验存在性，不做建桶。
+  if (getSharedBucket()) {
+    if (!(await bucketExists(bucket))) {
+      throw new Error(`共享存储桶不存在：${bucket}，请先在对象存储中创建`);
+    }
+    readyBuckets.add(bucket);
+    return bucket;
+  }
 
   if (!(await bucketExists(bucket))) {
     try {
@@ -178,6 +198,36 @@ export async function deleteObjects(ownerId: string, keys: string[]) {
  * 用于账号注销 / 数据清理场景。
  */
 export async function deleteUserBucket(ownerId: string): Promise<void> {
+  const shared = getSharedBucket();
+  if (shared) {
+    // 共享桶不能删桶，只清理该用户前缀下的对象。
+    let continuationToken: string | undefined;
+    do {
+      const listed = await getS3Client().send(
+        new ListObjectsV2Command({
+          Bucket: shared,
+          Prefix: `${ownerId}/`,
+          ContinuationToken: continuationToken,
+        })
+      );
+      const objects = (listed.Contents ?? [])
+        .map((item) => item.Key)
+        .filter((key): key is string => Boolean(key));
+
+      for (let i = 0; i < objects.length; i += 1000) {
+        await getS3Client().send(
+          new DeleteObjectsCommand({
+            Bucket: shared,
+            Delete: { Objects: objects.slice(i, i + 1000).map((Key) => ({ Key })), Quiet: true },
+          })
+        );
+      }
+
+      continuationToken = listed.IsTruncated ? listed.NextContinuationToken : undefined;
+    } while (continuationToken);
+    return;
+  }
+
   const bucket = bucketNameFor(ownerId);
 
   try {
