@@ -1,8 +1,11 @@
 // 文件管理：用户 + 文件（扁平存储，路径唯一）+ 回收站软删除
 
 generator client {
-  provider = "prisma-client"
-  output   = "./src"
+  provider            = "prisma-client"
+  output              = "./src"
+  // 生成的客户端是 ESM，相对导入必须带 .js 扩展名，否则 Node 22 报 ERR_MODULE_NOT_FOUND。
+  // 注意值是 "js"（不带点），写成 ".js" 会生成 "./enums..js" 这样的双点路径。
+  importFileExtension = "js"
 }
 
 datasource db {
