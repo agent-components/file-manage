@@ -1,8 +1,6 @@
 /*
- * 文件管理页面 —— 参考主流网盘（阿里云盘 / 夸克网盘）的视觉语言：
- * - 顶部浅色渐变概览卡：路径、标题、容量与上传入口
- * - 搜索工具栏 + 白色文件卡片网格，卡片展示图标、名称与大小
- * - 选中用蓝色描边与浅蓝底，悬停轻微浮起
+ * 文件页与回收站。
+ * 顶栏放标题和操作，下面一块白色内容板放搜索和文件。
  */
 
 .file-page {
@@ -16,34 +14,18 @@
   position: relative;
 }
 
-/* ===== 页面概览卡（网盘风格） ===== */
+/* ===== 页面标题行 ===== */
 .file-hero {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  flex-shrink: 0;
-  padding: 20px 24px;
-  overflow: hidden;
-  border-radius: 20px;
-  background:
-    radial-gradient(120% 160% at 88% -20%, rgba(64, 148, 255, 0.24) 0%, transparent 60%),
-    radial-gradient(90% 140% at 100% 120%, rgba(46, 202, 165, 0.18) 0%, transparent 55%),
-    linear-gradient(120deg, #eef6ff 0%, #e9eeff 52%, #e7faf3 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 18px 40px -34px rgba(18, 60, 120, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .file-hero-art {
-  position: absolute;
-  right: 208px;
-  bottom: -24px;
-  opacity: 0.16;
-  transform: rotate(-8deg);
-  pointer-events: none;
+  display: none;
 }
 
 .file-hero-copy {
@@ -65,35 +47,25 @@
 }
 
 .file-hero-title-row h1 {
-  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #0d1f33;
 }
 
 .file-hero-count {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 8px;
   flex: 0 0 auto;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  font-size: 11px;
-  font-weight: 600;
-  color: #4a6078;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
 .file-hero-meta {
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: #61748c;
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.45);
 }
 
 .file-hero-actions {
@@ -106,48 +78,23 @@
 }
 
 .file-hero-actions .ant-btn {
-  height: 38px;
-  padding-inline: 16px;
-  border-radius: 11px;
-  font-weight: 600;
-}
-
-.file-hero-actions .ant-btn-default {
-  border-color: rgba(255, 255, 255, 0.95);
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 8px 18px -14px rgba(18, 60, 120, 0.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.file-hero-actions .ant-btn-default:hover {
-  background: #ffffff;
+  border-radius: 8px;
 }
 
 .file-hero-actions .ant-btn-primary {
-  border: none;
-  background: linear-gradient(180deg, #2f91ff 0%, #0071e3 100%);
-  box-shadow: 0 12px 24px -12px rgba(0, 113, 227, 0.7);
+  background: #0071e3;
+  box-shadow: none;
 }
 
-.file-hero-actions .ant-space-compact > .ant-btn:first-child {
-  border-start-start-radius: 11px;
-  border-end-start-radius: 11px;
-}
-
-.file-hero-actions .ant-space-compact > .ant-btn:last-child {
-  border-start-end-radius: 11px;
-  border-end-end-radius: 11px;
-}
-
-/* 工具行：搜索 + 视图切换 */
+/* 工具行：搜索 + 视图切换，贴在内容板顶部 */
 .file-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  padding: 0 2px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .file-toolbar-left,
@@ -309,17 +256,15 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 18px;
-  background: #f6f9fd;
-  border: 1px solid #e8eef7;
-  padding: 16px;
-  scroll-padding: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 12px;
+  scroll-padding: 12px;
 }
 
-/* 列表视图时容器自带表头与白底，画布不再补内边距 */
+/* 列表视图时容器自带表头，画布不再补内边距 */
 .file-canvas--list {
-  background: #ffffff;
-  border-color: var(--color-border-light);
   padding: 0;
 }
 
@@ -350,10 +295,10 @@
   align-items: center;
   width: 148px;
   padding: 14px 12px 12px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(15, 23, 42, 0.055);
-  box-shadow: 0 1px 2px rgba(18, 60, 120, 0.04);
+  border-radius: 12px;
+  background: #f5f7fa;
+  border: 1px solid transparent;
+  box-shadow: none;
   cursor: default;
   user-select: none;
   box-sizing: border-box;
@@ -365,22 +310,18 @@
 }
 
 .file-card:hover {
-  transform: translateY(-2px);
   background: #ffffff;
-  border-color: rgba(0, 113, 227, 0.2);
-  box-shadow: 0 16px 32px -20px rgba(18, 60, 120, 0.5);
+  border-color: rgba(0, 113, 227, 0.28);
 }
 
 .file-card:active {
-  transform: translateY(0) scale(0.99);
+  background: #eef4fb;
 }
 
 .file-card.is-selected {
-  background: rgba(0, 113, 227, 0.06);
-  border-color: rgba(0, 113, 227, 0.36);
-  box-shadow:
-    0 0 0 1px rgba(0, 113, 227, 0.12) inset,
-    0 10px 24px -18px rgba(0, 113, 227, 0.5);
+  background: rgba(0, 113, 227, 0.08);
+  border-color: rgba(0, 113, 227, 0.4);
+  box-shadow: none;
 }
 
 .file-card-check {
@@ -816,17 +757,18 @@
 }
 
 .theme-deep-space-cyan .file-canvas {
-  background: var(--color-bg-canvas);
-  border-color: #38424f;
+  background: transparent;
+  border: 0;
+}
+
+.theme-deep-space-cyan .file-toolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 .theme-deep-space-cyan .file-hero {
-  background:
-    radial-gradient(120% 160% at 88% -20%, rgba(28, 116, 230, 0.35) 0%, transparent 60%),
-    radial-gradient(90% 140% at 100% 120%, rgba(0, 196, 156, 0.2) 0%, transparent 55%),
-    linear-gradient(120deg, #101d2f 0%, #121c2e 52%, #0f2026 100%);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.6);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .theme-deep-space-cyan .file-hero-title-row h1 {
@@ -838,9 +780,7 @@
 }
 
 .theme-deep-space-cyan .file-hero-count {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .theme-deep-space-cyan .file-hero-art {
@@ -871,14 +811,14 @@
 
 .theme-deep-space-cyan .file-card {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: transparent;
   box-shadow: none;
 }
 
 .theme-deep-space-cyan .file-card:hover {
   background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(0, 212, 170, 0.24);
-  box-shadow: 0 16px 32px -22px rgba(0, 0, 0, 0.7);
+  border-color: rgba(0, 212, 170, 0.35);
+  box-shadow: none;
 }
 
 .theme-deep-space-cyan .file-card.is-selected {

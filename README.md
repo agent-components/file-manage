@@ -1,6 +1,6 @@
 # file-manage 文件管理
 
-参考 `skill-manage` 搭出的文件管理组件壳子：pnpm monorepo + Fastify/tRPC/Prisma 后端 + Vite/React 前端，支持接入宿主 Harness Admin 的 SSO。
+独立部署的文件管理应用：pnpm monorepo + Fastify/tRPC/Prisma 后端 + Vite/React 前端，支持 OAuth 与 MCP。
 
 ## 目录结构
 
@@ -12,13 +12,13 @@ file-manage/
 │   │       ├── config/env.ts        # 运行时配置
 │   │       ├── infra/               # prisma / s3 存储
 │   │       ├── modules/
-│   │       │   ├── auth/            # 账号密码 + 宿主 SSO
+│   │       │   ├── auth/            # 账号密码登录
 │   │       │   ├── files/           # 文件业务
 │   │       │   ├── oauth/           # OAuth 2.0 授权码 + PKCE
-│   │       │   └── harness/         # 宿主菜单 / 工具清单
-│   │       ├── shared/              # tool-definitions 等
-│   │       ├── http/                # Harness + REST + OpenAPI/MCP 文档
-│   │       ├── mcp/                 # Streamable HTTP MCP（MCP_ENABLED）
+│   │       │   └── preview/         # 嵌入预览链接
+│   │       ├── shared/              # tool-definitions / rest-tools 等
+│   │       ├── http/                # REST + OpenAPI/MCP 文档
+│   │       ├── mcp/                 # Streamable HTTP MCP
 │   │       └── trpc/                # tRPC 路由
 │   └── web/             # Vite + React + antd
 │       └── src/
@@ -30,7 +30,9 @@ file-manage/
 ├── packages/
 │   ├── shared/          # 前后端共享类型、常量、工具函数
 │   └── prisma/          # schema 与生成的 client
-└── .sealos/db/          # 容器启动时的建表脚本
+├── scripts/build.mjs    # 组装生产 dist/
+├── docker/entrypoint.sh # 容器启动：db push → 起服务
+└── Dockerfile
 ```
 
 ## 快速开始
@@ -43,10 +45,10 @@ cp .env.example .env   # 填 DATABASE_URL / MINIO_* 等
 pnpm db:generate       # 生成 Prisma client
 pnpm db:push          # 推送数据库结构
 
-pnpm dev               # 同时起 web(5174) + server(3002)
+pnpm dev               # 同时起 web(8080) + server(3002)
 ```
 
-打开 http://localhost:5174 ，默认管理员账号 `admin` / `123456`（由 `.sealos/db/init.mjs` 播种，或用 `pnpm db:push` 之后手动插入）。
+打开 http://localhost:8080 。若 `.env` 配置了 `ADMIN_ACCOUNT` / `ADMIN_PASSWORD`，服务启动时会创建管理员（账号已存在则不改密码）。
 
 ## 常用命令
 
@@ -55,6 +57,7 @@ pnpm dev               # 同时起 web(5174) + server(3002)
 | `pnpm dev`                                          | 并行启动 web 与 server      |
 | `pnpm dev:web` / `pnpm dev:server`                  | 单独启动                    |
 | `pnpm build`                                        | 全量构建                    |
+| `pnpm build:dist`                                   | 组装生产 `dist/`（打镜像前） |
 | `pnpm typecheck`                                    | 全量类型检查                |
 | `pnpm test`                                         | 前端单测（vitest）          |
 | `pnpm format`                                       | prettier 格式化             |
@@ -116,10 +119,7 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
 
 ## 接口概览
 
-- tRPC（`/trpc`）：`auth.*`（登录/登出/me/sso）、`file.*`（文件业务）、`oauthClients.*`（管理员登记 OAuth 应用）
-- Harness（公开、无需登录）：
-  - `GET /api/harness/menus` → `{ menus }`
-  - `GET /api/harness/tools` → `{ tools }`（name / description / method / path / inputSchema）
+- tRPC（`/trpc`）：`auth.*`（登录/登出/me）、`file.*`（文件业务）、`oauthClients.*`（管理员登记 OAuth 应用）
 - 文档（公开、无需登录）：
   - `GET /api/openapi.json` OpenAPI 3.1
   - `GET /api/mcp.json` MCP 工具清单
@@ -131,11 +131,14 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
   - `GET /api/files/:id/download`、`PUT /api/files/:id`
   - `POST /api/files/:id/trash`、`POST /api/files/:id/restore`、`DELETE /api/files/:id`
   - `POST /api/files/:id/preview-link`
-- MCP（`MCP_ENABLED=1` 时注册）：`POST /mcp`（Streamable HTTP，无状态）
+- 嵌入预览（公开，凭签名 token）：
+  - `GET /api/embed/:token`、`GET /api/embed/:token/content`
+  - 前端页：`/embed/:token`
+- MCP：`POST /mcp`（Streamable HTTP，无状态，始终挂载）
 
 登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出、看回收站和下载；`files:write` 才能上传、改名、删除和签发预览链接。
 
-工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，Harness、OpenAPI 与 MCP 共用。
+工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，OpenAPI 与 MCP 共用。
 
 ## OAuth 2.0
 
@@ -153,21 +156,47 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
 
 管理员在侧栏「OAuth 应用」登记 `client_id`、回调地址和允许的 scope。访问令牌默认 1 小时，刷新令牌默认 30 天并在使用时轮换；授权码重复使用会使整次授权失效。
 
-本地开发把 `APP_BASE_URL` 设为 `http://localhost:5174`，发现文档里的授权页和令牌端点才会落在 Vite 上，由 Vite 把 `/oauth/token` 转到 server。改完表结构后执行 `pnpm db:push`。
+issuer / 文档里的绝对地址按请求的 `Host` / `X-Forwarded-*` 推导，无需配置 `APP_BASE_URL`。本地 Vite 已把 `x-forwarded-host` 设成浏览器源，并把 `/oauth/token`、`/mcp` 等代理到 server。改完表结构后执行 `pnpm db:push`。
 
 ## MCP
 
-1. 在 `.env` 设 `MCP_ENABLED=1`（见 `.env.example`）。
-2. 启动后 `POST http://localhost:3002/mcp`；本地 Vite 已代理 `/mcp` → server。
-3. 登录后在用户菜单点「接入 MCP」，复制带 Bearer 的配置；server 名为 `file-manage`。
-4. 也可设 `VITE_MCP_URL` 覆盖前端展示的 MCP 地址。
+1. 启动后 `POST /mcp` 始终可用；本地 Vite 已代理 `/mcp` → server。
+2. 登录后在用户菜单点「接入 MCP」，复制带 Bearer 的配置；server 名为 `file-manage`。
+3. 也可设 `VITE_MCP_URL` 覆盖前端展示的 MCP 地址。
 
-## 宿主接入
+## 生产镜像
 
-1. 在 Harness Admin 中注册组件，`componentId` 设为 `file-manage`（与 `HARNESS_COMPONENT_ID` 一致）。
-2. 设置 `HARNESS_ORIGIN` 指向宿主地址，宿主会用一次性 `harness_sso` code 换取本组件会话。
-3. 宿主可拉取 `GET /api/harness/menus` 与 `GET /api/harness/tools` 发现菜单与可调用 REST。
-4. 前端被 iframe 嵌入时自动隐藏侧栏与标签页，只渲染内容区。
+生产依赖在容器内按 Linux 安装。先在宿主机组装产物与 lockfile：
+
+```bash
+pnpm build:dist
+docker build -t file-manage .
+```
+
+`dist/` 含编译结果和 `pnpm-lock.yaml`，不含 `node_modules`。镜像构建时执行 `pnpm install --prod --frozen-lockfile`。
+
+容器启动时会等待 Postgres 就绪并执行 `prisma db push`，再启动服务（默认端口 `3002`）。需要至少配置：
+
+| 变量 | 说明 |
+| --- | --- |
+| `DATABASE_URL` | Postgres 连接串（必填） |
+| `ADMIN_ACCOUNT` / `ADMIN_PASSWORD` | 可选；首次启动创建管理员 |
+| `MINIO_*` | 对象存储 |
+| `PREVIEW_LINK_SECRET` | 生产环境建议配置 |
+
+示例：
+
+```bash
+docker run --rm -p 3002:3002 \
+  -e DATABASE_URL='postgresql://...' \
+  -e ADMIN_ACCOUNT=admin \
+  -e ADMIN_PASSWORD=123456 \
+  -e MINIO_ENDPOINT=... \
+  -e MINIO_ACCESS_KEY=... \
+  -e MINIO_SECRET_KEY=... \
+  -e MINIO_BUCKET=... \
+  file-manage
+```
 
 ## 待办
 

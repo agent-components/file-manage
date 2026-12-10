@@ -7,9 +7,6 @@ export { AUTH_TOKEN_KEY };
 /** 密码登录会话。再次登录从当前时间重新计算，剩余时间不会超过 7 天。 */
 export const PASSWORD_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** 宿主兑换得到的组件会话。再次兑换重置为 8 小时；当前过期时间更晚则保持不变。 */
-export const SSO_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-
 export function sessionExpiry(ttlMs: number, now = Date.now()) {
   return new Date(now + ttlMs);
 }

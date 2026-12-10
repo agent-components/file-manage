@@ -15,13 +15,19 @@ import { registerMcpRoutes } from "./mcp/routes.js";
 import { registerOAuthRoutes } from "./modules/oauth/oauth.routes.js";
 import { appRouter, createContext } from "./trpc/router.js";
 
-/**
- * 前端构建产物目录。镜像里由 apps/web/dist 提供；
- * 本地开发时该目录不存在，页面交给 Vite dev server，这里直接跳过。
- */
-const webDistDir =
-  process.env.WEB_DIST_DIR?.trim() ||
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/dist");
+/** 解析前端静态资源目录：显式 WEB_DIST_DIR > 镜像 public > 本地 web/dist。 */
+function resolveWebDistDir() {
+  const configured = process.env.WEB_DIST_DIR?.trim();
+  if (configured) return configured;
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(here, "../public"),
+    path.resolve(here, "../../web/dist"),
+  ];
+  return candidates.find((dir) => existsSync(dir)) ?? candidates[0];
+}
+
+const webDistDir = resolveWebDistDir();
 
 const API_PREFIXES = ["/trpc", "/api", "/mcp", "/.well-known"];
 const OAUTH_API_PATHS = new Set(["/oauth/token", "/oauth/revoke", "/oauth/userinfo"]);
@@ -78,10 +84,7 @@ export async function buildServer() {
   await registerOpenApiRoutes(app);
   await registerOAuthRoutes(app);
   await registerDocsRoutes(app);
-
-  if (config.mcpEnabled) {
-    await registerMcpRoutes(app);
-  }
+  await registerMcpRoutes(app);
 
   // 生产部署由本服务同时提供前端静态文件；SPA 路由回退到 index.html。
   if (existsSync(webDistDir)) {

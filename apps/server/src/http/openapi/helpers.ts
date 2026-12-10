@@ -5,7 +5,7 @@ import { noteOAuthTokenUse } from "../../modules/oauth/oauth.service.js";
 import { scopeForOperation } from "../../modules/oauth/scopes.js";
 import { isAppError } from "../../shared/errors.js";
 
-/** 宿主调用的接口对外开放 CORS。 */
+/** REST / 嵌入预览接口对外开放 CORS。 */
 export const CORS_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, PUT, PATCH, POST, DELETE, OPTIONS",

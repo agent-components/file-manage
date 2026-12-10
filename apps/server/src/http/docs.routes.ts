@@ -27,10 +27,8 @@ function firstHeader(value: string | string[] | undefined) {
   return raw?.split(",")[0]?.trim() || "";
 }
 
-/** 对外根地址。优先 APP_BASE_URL，否则用反代传来的浏览器源。 */
+/** 对外根地址：按反代头 / 请求 Host 推导（与 sealos-sandbox-manage 一致）。 */
 export function publicOrigin(req: FastifyRequest): string {
-  const configured = config.appBaseUrl.trim();
-  if (configured) return configured.replace(/\/+$/, "");
   const proto = firstHeader(req.headers["x-forwarded-proto"]) || req.protocol || "http";
   const host =
     firstHeader(req.headers["x-forwarded-host"]) ||

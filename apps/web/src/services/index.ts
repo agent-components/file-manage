@@ -3,8 +3,6 @@ export {
   getClientToken,
   saveClientToken,
   clearClientToken,
-  detectHarnessOrigin,
-  exchangeHarnessSso,
   loginRequest,
   logoutRequest,
   fetchCurrentUser,

@@ -1,4 +1,4 @@
-import { HARNESS_TOOLS } from "../../modules/harness/tools.js";
+import { REST_TOOLS } from "../../shared/rest-tools.js";
 import { scopeForOperation } from "../../modules/oauth/scopes.js";
 
 const fileItemSchema = {
@@ -80,7 +80,7 @@ const summaries: Record<string, string> = {
 export function openApiDocument(origin: string) {
   const paths: Record<string, Record<string, unknown>> = {};
 
-  for (const tool of HARNESS_TOOLS) {
+  for (const tool of REST_TOOLS) {
     const method = tool.method.toLowerCase();
     const split = splitInput(tool.path, tool.inputSchema);
     const scope = scopeForOperation(tool.name);

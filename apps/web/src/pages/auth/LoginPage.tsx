@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Alert, Button, Form, Input, Spin } from "antd";
+import { Alert, Button, Form, Input } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { AppProvider, setupZhCNLocale } from "listpage-components";
-import { exchangeHarnessSso, getClientToken, loginRequest } from "@/services";
+import { getClientToken, loginRequest } from "@/services";
 import { usePersistedProTheme } from "@/hooks";
-import { FileTypeGlyph, FilesLogo, HarnessOpenNotice } from "@/components/ui";
-import { isEmbeddedFrame } from "@/utils";
+import { FileTypeGlyph, FilesLogo } from "@/components/ui";
 import "@/styles/listpage-components.css";
 
 setupZhCNLocale();
@@ -21,46 +20,14 @@ function LoginFormCard() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     const from = searchParams.get("from");
     const next = from && from.startsWith("/") ? from : "/files";
-    const code = searchParams.get("harness_sso")?.trim() || "";
-
-    if (code) {
-      let cancelled = false;
-      void exchangeHarnessSso(code)
-        .then(() => {
-          if (!cancelled) navigate(next, { replace: true });
-        })
-        .catch(() => {
-          if (!cancelled) setBlocked(true);
-        });
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    if (isEmbeddedFrame()) {
-      setBlocked(true);
-      return;
-    }
-
     if (getClientToken()) {
       navigate(next, { replace: true });
     }
   }, [navigate, searchParams]);
-
-  if (blocked) return <HarnessOpenNotice />;
-
-  if (searchParams.get("harness_sso")?.trim()) {
-    return (
-      <div className="login-page login-page--loading">
-        <Spin size="large" />
-      </div>
-    );
-  }
 
   const onFinish = async (values: LoginForm) => {
     setLoading(true);

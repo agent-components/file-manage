@@ -1,9 +1,12 @@
 import "dotenv/config";
 import "./config/load-env.js";
 import { config } from "./config/env.js";
+import { ensureAdminFromEnv } from "./modules/auth/ensure-admin.js";
 import { buildServer } from "./server.js";
 
 async function main() {
+  await ensureAdminFromEnv();
+
   const app = await buildServer();
   try {
     await app.listen({ port: config.port, host: config.host });

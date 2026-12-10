@@ -8,6 +8,7 @@
     "dev:web": "pnpm --filter @file-manage/web dev",
     "dev:server": "pnpm --filter @file-manage/server dev",
     "build": "pnpm --filter @file-manage/shared build && pnpm --filter @file-manage/prisma build && pnpm --filter @file-manage/server build && pnpm --filter @file-manage/web build",
+    "build:dist": "node scripts/build.mjs",
     "typecheck": "pnpm --filter @file-manage/shared build && pnpm --filter @file-manage/prisma build && pnpm -r typecheck",
     "lint": "pnpm typecheck",
     "lint:fix": "prettier --write \"apps/web/src/**/*.{ts,tsx}\"",
@@ -27,6 +28,12 @@
     "vitest": "^5.1.1"
   },
   "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ],
     "overrides": {
       "undici": "7.16.0"
     }

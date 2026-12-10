@@ -8,8 +8,12 @@ import { defineConfig, env } from "prisma/config";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Prisma 7 不再自动加载 .env，这里按「包目录 -> 仓库根」的顺序回退加载。
-for (const candidate of [resolve(here, ".env"), resolve(here, "../../.env")]) {
+// Prisma 7 不再自动加载 .env，按「包目录 -> 仓库根 / 镜像根」回退加载。
+for (const candidate of [
+  resolve(here, ".env"),
+  resolve(here, "../../.env"),
+  resolve(here, "../../../.env"),
+]) {
   if (existsSync(candidate)) {
     loadEnv({ path: candidate });
   }

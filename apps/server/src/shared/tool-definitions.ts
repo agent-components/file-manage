@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * 工具元数据的唯一来源：名称、标题、说明、参数 schema 与 REST 映射。
- * MCP 直接消费 zod 参数；Harness 用 z.toJSONSchema 转成 JSON Schema。
+ * MCP 直接消费 zod 参数；OpenAPI / REST 文档用 z.toJSONSchema 转成 JSON Schema。
  * 说明字段只描述用途，不出现参数含义，参数一律由 schema 表达。
  */
 export type ToolRest = {
@@ -96,7 +96,7 @@ export const purgeFileTool = {
   rest: { method: "DELETE", path: "/api/files/{id}" },
 } as const;
 
-/** 全部工具，顺序即 Harness 输出的顺序。 */
+/** 全部工具，顺序即 OpenAPI / MCP 文档输出的顺序。 */
 export const TOOL_DEFINITIONS = [
   listFilesTool,
   listTrashTool,

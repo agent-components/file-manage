@@ -1,0 +1,12 @@
+# 只放行 dist 产物与 entrypoint；宿主 node_modules / 密钥不进镜像
+*
+!dist/
+!dist/**
+!docker/
+!docker/entrypoint.sh
+
+# 宿主平台的 node_modules 不进镜像；保留 package.json / pnpm-lock.yaml 供 Linux 重装
+dist/node_modules
+dist/node_modules/**
+dist/.env
+dist/.env.*

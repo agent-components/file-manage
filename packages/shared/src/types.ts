@@ -53,10 +53,10 @@ export type FileUploadResult = {
   action: "create" | "overwrite";
 };
 
-/** 宿主拉取的公开菜单 */
-export type HarnessMenuItem = {
+/** 应用侧栏菜单项 */
+export type AppMenuItem = {
   key: string;
   label: string;
   path?: string;
-  children?: HarnessMenuItem[];
+  children?: AppMenuItem[];
 };

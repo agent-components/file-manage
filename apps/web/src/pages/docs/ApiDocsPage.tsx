@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Segmented, Spin, Tag, Typography } from "antd";
+import { Alert, Button, Segmented, Spin, Tag, Typography } from "antd";
 import "@/styles/docs.css";
 
 type JsonSchema = {
@@ -78,36 +78,28 @@ export function ApiDocsPage() {
 
   return (
     <div className="docs-page">
-      <header className="docs-head">
+      <header className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>
-            接口文档
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" style={{ margin: "6px 0 0" }}>
-            OpenAPI 与 MCP 使用同一套文件工具。认证可以是登录会话，也可以是 OAuth 访问令牌。
-          </Typography.Paragraph>
+          <h1>接口文档</h1>
+          <p>OpenAPI 与 MCP 使用同一套文件工具。认证可以是登录会话，也可以是 OAuth 访问令牌。</p>
         </div>
-        <div className="docs-links">
-          <a href="/api/llm.txt" target="_blank" rel="noreferrer">
-            全文文档
-          </a>
-          <a href="/api/openapi.json" target="_blank" rel="noreferrer">
-            openapi.json
-          </a>
-          <a href="/api/mcp.json" target="_blank" rel="noreferrer">
-            mcp.json
-          </a>
-        </div>
+        <Button href="/api/llm.txt" target="_blank">
+          全文文档
+        </Button>
       </header>
-      <Segmented<DocsLane>
-        value={lane}
-        onChange={setLane}
-        options={[
-          { label: "OpenAPI", value: "openapi" },
-          { label: "MCP", value: "mcp" },
-        ]}
-      />
-      {lane === "openapi" ? <OpenApiDocs /> : <McpDocs />}
+      <div className="page-board docs-board">
+        <div className="docs-board-bar">
+          <Segmented<DocsLane>
+            value={lane}
+            onChange={setLane}
+            options={[
+              { label: "OpenAPI", value: "openapi" },
+              { label: "MCP", value: "mcp" },
+            ]}
+          />
+        </div>
+        {lane === "openapi" ? <OpenApiDocs /> : <McpDocs />}
+      </div>
     </div>
   );
 }

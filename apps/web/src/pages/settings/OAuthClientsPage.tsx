@@ -174,21 +174,20 @@ export function OAuthClientsPage() {
 
   return (
     <div className="oauth-clients">
-      <div className="oauth-clients-head">
+      <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>
-            OAuth 应用
-          </Typography.Title>
-          <Typography.Paragraph type="secondary" style={{ margin: "6px 0 0" }}>
+          <h1>OAuth 应用</h1>
+          <p>
             登记第三方应用的回调地址和授权范围。应用使用授权码 + PKCE 换取访问令牌，令牌前缀为
             fmo_。
-          </Typography.Paragraph>
+          </p>
         </div>
         <Button type="primary" onClick={openCreate} disabled={groups.length === 0 && loading}>
           新建应用
         </Button>
       </div>
 
+      <div className="page-board">
       <Table<ClientRow>
         rowKey="id"
         loading={loading}
@@ -259,6 +258,7 @@ export function OAuthClientsPage() {
           },
         ]}
       />
+      </div>
 
       <Modal
         title={editing === "create" ? "新建应用" : "编辑应用"}

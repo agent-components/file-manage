@@ -44,7 +44,7 @@ export function TrashPage() {
   return (
     <div className="file-page">
       {contextHolder}
-      <section className="file-hero">
+      <section className="file-hero page-head">
         <span className="file-hero-art" aria-hidden>
           <DeletedFileGlyph size={96} />
         </span>
@@ -64,6 +64,7 @@ export function TrashPage() {
         </div>
       </section>
 
+      <div className="page-board">
       <div className={`file-canvas${list.length > 0 ? " file-canvas--list" : ""}`}>
         <Spin spinning={isFetching}>
           {list.length === 0 ? (
@@ -120,6 +121,7 @@ export function TrashPage() {
             </div>
           )}
         </Spin>
+      </div>
       </div>
     </div>
   );

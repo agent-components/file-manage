@@ -519,7 +519,7 @@ export function FilesPage() {
         </div>
       ) : null}
 
-      <section className="file-hero">
+      <section className="file-hero page-head">
         <span className="file-hero-art" aria-hidden>
           <FileTypeGlyph name="" kind="folder" size={104} />
         </span>
@@ -591,6 +591,7 @@ export function FilesPage() {
         </div>
       </section>
 
+      <div className="page-board">
       <div className="file-toolbar">
         <div className="file-toolbar-left">
           <Input
@@ -829,6 +830,7 @@ export function FilesPage() {
             </div>
           )}
         </Spin>
+      </div>
       </div>
 
       {selectedCount > 0 ? (

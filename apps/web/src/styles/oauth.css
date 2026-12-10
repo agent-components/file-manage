@@ -56,20 +56,12 @@
   margin-top: 8px;
 }
 
-.oauth-clients-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+.oauth-clients .ant-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 .theme-deep-space-cyan .oauth-account {
   color: rgba(255, 255, 255, 0.65);
-}
-
-@media (max-width: 800px) {
-  .oauth-clients-head {
-    flex-direction: column;
-  }
 }
