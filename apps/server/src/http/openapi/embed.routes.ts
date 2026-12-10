@@ -22,7 +22,7 @@ import { replyWithStoredObject } from "./object-response.js";
  */
 export function registerEmbedRoutes(app: FastifyInstance) {
   app.post("/api/files/:id/preview-link", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "create_preview_link");
     if (!user) return reply;
 
     try {

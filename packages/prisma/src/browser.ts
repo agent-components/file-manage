@@ -27,3 +27,28 @@ export type User = Prisma.UserModel
  * 
  */
 export type File = Prisma.FileModel
+/**
+ * Model OauthClient
+ * OAuth 客户端。回调地址和授权范围由管理员在控制台登记。
+ */
+export type OauthClient = Prisma.OauthClientModel
+/**
+ * Model OauthGrant
+ * 一次用户授权。同一账号 + 同一应用只保留一条，撤销时写 revokedAt。
+ */
+export type OauthGrant = Prisma.OauthGrantModel
+/**
+ * Model OauthAuthorizationCode
+ * 授权码。只存哈希，短时过期，只能使用一次。
+ */
+export type OauthAuthorizationCode = Prisma.OauthAuthorizationCodeModel
+/**
+ * Model OauthAccessToken
+ * 不透明访问令牌。前缀 fmo_，只存哈希。
+ */
+export type OauthAccessToken = Prisma.OauthAccessTokenModel
+/**
+ * Model OauthRefreshToken
+ * 不透明刷新令牌。前缀 fmr_，只存哈希，刷新时轮换。
+ */
+export type OauthRefreshToken = Prisma.OauthRefreshTokenModel

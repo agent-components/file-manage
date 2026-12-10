@@ -19,8 +19,19 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 3002),
   host: process.env.HOST || "0.0.0.0",
-  /** 对外访问根地址，宿主回调拼绝对链接时使用 */
+  /** 对外访问根地址，宿主回调、OAuth issuer、下载链接都用它 */
   appBaseUrl: process.env.APP_BASE_URL?.trim() || "",
+  /** OAuth 2.0 总开关。未设置时开启；设为 0 / false 时关闭授权端点 */
+  oauthEnabled:
+    process.env.OAUTH_ENABLED?.trim().toLowerCase() !== "0" &&
+    process.env.OAUTH_ENABLED?.trim().toLowerCase() !== "false",
+  oauthAccessTokenTtlSec: readPositiveInt(process.env.OAUTH_ACCESS_TOKEN_TTL, 3600),
+  oauthRefreshTokenTtlSec: readPositiveInt(process.env.OAUTH_REFRESH_TOKEN_TTL, 30 * 24 * 60 * 60),
+  oauthCodeTtlSec: readPositiveInt(process.env.OAUTH_CODE_TTL, 60),
+  /** 回环地址允许任意端口，方便桌面端 Authorization Code + PKCE */
+  oauthAllowLoopback:
+    process.env.OAUTH_ALLOW_LOOPBACK?.trim().toLowerCase() !== "0" &&
+    process.env.OAUTH_ALLOW_LOOPBACK?.trim().toLowerCase() !== "false",
   /** 宿主 Harness Admin 源，用于服务端兑换 harness_sso */
   harnessOrigin: process.env.HARNESS_ORIGIN?.trim() || "",
   /** 本组件在宿主里的组件标识，兑换 harness_sso 时校验 */

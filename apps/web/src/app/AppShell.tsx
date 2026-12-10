@@ -1,7 +1,7 @@
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "antd";
-import { ThunderboltOutlined, UploadOutlined } from "@ant-design/icons";
+import { ApiOutlined, KeyOutlined, ThunderboltOutlined, UploadOutlined } from "@ant-design/icons";
 import {
   AppProvider,
   Layout,
@@ -23,29 +23,26 @@ setupZhCNLocale();
 const MENU_ICONS: Record<string, React.ReactNode> = {
   files: <FileMark />,
   trash: <TrashMark />,
+  docs: <ApiOutlined />,
 };
 
-const MENU: LayoutMenuNode[] = HARNESS_MENUS.filter((item) => item.path).map((item) => ({
-  key: item.key,
-  label: item.label,
-  icon: MENU_ICONS[item.key],
-  href: item.path,
-}));
-
-/** 合并为单一 section，侧栏展示为「我的空间」 */
-const MENU_SECTIONS: LayoutMenuSection[] = [
-  {
-    key: "workspace",
-    title: "我的空间",
-    collapsible: false,
-    items: MENU.map((node) => ({
-      key: node.key,
-      label: node.label,
-      icon: node.icon,
-      href: node.href,
-    })),
-  },
-];
+function buildMenu(role: string | undefined): LayoutMenuNode[] {
+  const items: LayoutMenuNode[] = HARNESS_MENUS.filter((item) => item.path).map((item) => ({
+    key: item.key,
+    label: item.label,
+    icon: MENU_ICONS[item.key],
+    href: item.path,
+  }));
+  if (role === "ADMIN") {
+    items.push({
+      key: "oauth",
+      label: "OAuth 应用",
+      icon: <KeyOutlined />,
+      href: "/settings/oauth",
+    });
+  }
+  return items;
+}
 
 const APP_LOGO = <FilesLogo size={30} />;
 
@@ -59,14 +56,28 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
   const [mcpOpen, setMcpOpen] = useState(false);
 
   const pathname = location.pathname;
-  const selected = findMenuLeafByPath(MENU, pathname);
+  const menu = useMemo(() => buildMenu(user?.role), [user?.role]);
+  const menuSections: LayoutMenuSection[] = [
+    {
+      key: "workspace",
+      title: "我的空间",
+      collapsible: false,
+      items: menu.map((node) => ({
+        key: node.key,
+        label: node.label,
+        icon: node.icon,
+        href: node.href,
+      })),
+    },
+  ];
+  const selected = findMenuLeafByPath(menu, pathname);
 
   const onMenuChange = useCallback(
     (key: string) => {
-      const target = MENU.find((item) => item.key === key);
+      const target = menu.find((item) => item.key === key);
       if (target?.href) navigate(target.href);
     },
-    [navigate]
+    [menu, navigate]
   );
 
   const onUpload = () => {
@@ -109,7 +120,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
       <Layout
         title="文件管理"
         logo={APP_LOGO}
-        menuSections={MENU_SECTIONS}
+        menuSections={menuSections}
         selectedMenuKey={selected?.key}
         onMenuChange={onMenuChange}
         sidebarTheme={sidebarTheme}

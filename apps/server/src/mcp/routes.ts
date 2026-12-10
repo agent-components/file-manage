@@ -1,22 +1,17 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { config } from "../config/env.js";
-import { getCurrentUser } from "../modules/auth/auth.service.js";
+import { resolveBearerActor } from "../modules/oauth/actor.js";
+import { noteOAuthTokenUse } from "../modules/oauth/oauth.service.js";
 import { createMcpServer } from "./server.js";
+import { publicOrigin } from "../http/docs.routes.js";
 
-/** 下载短链拼接用的对外根地址：优先 APP_BASE_URL，否则按请求推导。 */
-function resolveBaseUrl(req: FastifyRequest) {
-  const configured = config.appBaseUrl.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  const forwardedProto = req.headers["x-forwarded-proto"];
-  const proto =
-    (typeof forwardedProto === "string" ? forwardedProto.split(",")[0]?.trim() : "") ||
-    req.protocol;
-  const host = req.headers.host ?? `localhost:${config.port}`;
-  return `${proto}://${host}`;
-}
-
-function jsonRpcError(reply: FastifyReply, status: number, message: string) {
+function jsonRpcError(
+  reply: FastifyReply,
+  status: number,
+  message: string,
+  wwwAuthenticate?: string
+) {
+  if (wwwAuthenticate) reply.header("www-authenticate", wwwAuthenticate);
   return reply
     .code(status)
     .header("content-type", "application/json")
@@ -29,10 +24,23 @@ function jsonRpcError(reply: FastifyReply, status: number, message: string) {
  */
 export function registerMcpRoutes(app: FastifyInstance) {
   app.post("/mcp", async (req, reply) => {
-    const user = await getCurrentUser({ headers: req.headers });
-    if (!user) return jsonRpcError(reply, 401, "未登录，请携带 Authorization: Bearer <token>");
+    const header = req.headers.authorization;
+    const actor = await resolveBearerActor(Array.isArray(header) ? header[0] : header);
+    if (!actor.ok) {
+      return jsonRpcError(
+        reply,
+        actor.error.status,
+        actor.error.message,
+        actor.error.wwwAuthenticate
+      );
+    }
+    if (actor.actor.scopes) noteOAuthTokenUse(actor.actor.token);
 
-    const server = createMcpServer({ user, baseUrl: resolveBaseUrl(req) });
+    const server = createMcpServer({
+      user: actor.actor.user,
+      baseUrl: publicOrigin(req),
+      scopes: actor.actor.scopes,
+    });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -63,8 +71,6 @@ export function registerMcpRoutes(app: FastifyInstance) {
 
   // 无状态 JSON 模式不提供 SSE / 会话删除。
   for (const method of ["get", "delete"] as const) {
-    app[method]("/mcp", async (_req, reply) =>
-      jsonRpcError(reply, 405, "该 MCP 端点仅支持 POST")
-    );
+    app[method]("/mcp", async (_req, reply) => jsonRpcError(reply, 405, "该 MCP 端点仅支持 POST"));
   }
 }

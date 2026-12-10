@@ -7,4 +7,5 @@ import type { HarnessMenuItem } from "../types.js";
 export const HARNESS_MENUS: HarnessMenuItem[] = [
   { key: "files", label: "文件列表", path: "/files" },
   { key: "trash", label: "回收站", path: "/trash" },
+  { key: "docs", label: "接口文档", path: "/docs" },
 ];

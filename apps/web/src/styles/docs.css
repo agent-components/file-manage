@@ -1,0 +1,155 @@
+.docs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.docs-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.docs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.docs-links a {
+  color: inherit;
+}
+
+.docs-loading {
+  display: flex;
+  justify-content: center;
+  padding: 64px 0;
+}
+
+.docs-split {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px;
+  min-height: 420px;
+}
+
+.docs-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.docs-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.docs-nav button.is-active,
+.docs-nav button:hover {
+  background: rgba(22, 119, 255, 0.08);
+}
+
+.docs-method {
+  flex: none;
+  min-width: 52px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.docs-method--get {
+  color: #1677ff;
+}
+
+.docs-method--post {
+  color: #389e0d;
+}
+
+.docs-method--put {
+  color: #d48806;
+}
+
+.docs-method--delete {
+  color: #cf1322;
+}
+
+.docs-detail,
+.docs-tool {
+  min-width: 0;
+  padding: 16px 18px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.docs-mcp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.docs-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.docs-endpoint code {
+  word-break: break-all;
+}
+
+.docs-table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.docs-table th,
+.docs-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-required {
+  margin-left: 6px;
+  color: #cf1322;
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .docs-head,
+  .oauth-clients-head {
+    flex-direction: column;
+  }
+
+  .docs-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theme-deep-space-cyan .docs-detail,
+.theme-deep-space-cyan .docs-tool {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(19, 30, 45, 0.72);
+}
+
+.theme-deep-space-cyan .docs-table th,
+.theme-deep-space-cyan .docs-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}

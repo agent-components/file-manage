@@ -44,7 +44,7 @@ function stripBase64(raw: string): string {
 
 export function registerFileRoutes(app: FastifyInstance) {
   app.get("/api/files", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "list_files");
     if (!user) return reply;
 
     try {
@@ -57,7 +57,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.get("/api/files/trash", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "list_trash");
     if (!user) return reply;
 
     try {
@@ -69,7 +69,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.post("/api/files/folders", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "create_folder");
     if (!user) return reply;
 
     try {
@@ -84,7 +84,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.post("/api/files", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "upload_file");
     if (!user) return reply;
 
     try {
@@ -111,7 +111,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.get("/api/files/:id/download", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "download_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);
@@ -142,7 +142,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.put("/api/files/:id", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "rename_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);
@@ -156,7 +156,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.post("/api/files/:id/trash", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "trash_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);
@@ -168,7 +168,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.post("/api/files/:id/restore", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "restore_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);
@@ -180,7 +180,7 @@ export function registerFileRoutes(app: FastifyInstance) {
   });
 
   app.delete("/api/files/:id", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply);
+    const user = await requireOpenApiUser(req, reply, "purge_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);

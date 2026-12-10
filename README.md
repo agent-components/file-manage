@@ -14,9 +14,10 @@ file-manage/
 │   │       ├── modules/
 │   │       │   ├── auth/            # 账号密码 + 宿主 SSO
 │   │       │   ├── files/           # 文件业务
+│   │       │   ├── oauth/           # OAuth 2.0 授权码 + PKCE
 │   │       │   └── harness/         # 宿主菜单 / 工具清单
 │   │       ├── shared/              # tool-definitions 等
-│   │       ├── http/                # Harness + REST（/api/files）
+│   │       ├── http/                # Harness + REST + OpenAPI/MCP 文档
 │   │       ├── mcp/                 # Streamable HTTP MCP（MCP_ENABLED）
 │   │       └── trpc/                # tRPC 路由
 │   └── web/             # Vite + React + antd
@@ -49,16 +50,16 @@ pnpm dev               # 同时起 web(5174) + server(3002)
 
 ## 常用命令
 
-| 命令 | 说明 |
-| --- | --- |
-| `pnpm dev` | 并行启动 web 与 server |
-| `pnpm dev:web` / `pnpm dev:server` | 单独启动 |
-| `pnpm build` | 全量构建 |
-| `pnpm typecheck` | 全量类型检查 |
-| `pnpm test` | 前端单测（vitest） |
-| `pnpm format` | prettier 格式化 |
+| 命令                                                | 说明                        |
+| --------------------------------------------------- | --------------------------- |
+| `pnpm dev`                                          | 并行启动 web 与 server      |
+| `pnpm dev:web` / `pnpm dev:server`                  | 单独启动                    |
+| `pnpm build`                                        | 全量构建                    |
+| `pnpm typecheck`                                    | 全量类型检查                |
+| `pnpm test`                                         | 前端单测（vitest）          |
+| `pnpm format`                                       | prettier 格式化             |
 | `pnpm --filter @file-manage/server migrate:buckets` | 单桶 → 每用户一桶的数据迁移 |
-| `pnpm --filter @file-manage/server e2e:buckets` | 分桶与隔离的端到端验证 |
+| `pnpm --filter @file-manage/server e2e:buckets`     | 分桶与隔离的端到端验证      |
 
 ## 对象存储：每用户一桶 / 共享桶
 
@@ -83,12 +84,12 @@ pnpm dev               # 同时起 web(5174) + server(3002)
 
 相关环境变量：
 
-| 变量 | 说明 |
-| --- | --- |
-| `MINIO_ENDPOINT` | MinIO 地址，如 `http://minio:9000` |
-| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | 应用自身的凭据 |
-| `MINIO_BUCKET_PREFIX` | 用户桶名前缀；不设置则回退到 `MINIO_BUCKET` |
-| `MINIO_BUCKET` | 旧版单桶名，迁移脚本用它定位历史对象 |
+| 变量                                    | 说明                                        |
+| --------------------------------------- | ------------------------------------------- |
+| `MINIO_ENDPOINT`                        | MinIO 地址，如 `http://minio:9000`          |
+| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | 应用自身的凭据                              |
+| `MINIO_BUCKET_PREFIX`                   | 用户桶名前缀；不设置则回退到 `MINIO_BUCKET` |
+| `MINIO_BUCKET`                          | 旧版单桶名，迁移脚本用它定位历史对象        |
 
 ### 从旧版单桶迁移
 
@@ -115,18 +116,44 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
 
 ## 接口概览
 
-- tRPC（`/trpc`）：`auth.*`（登录/登出/me/sso）、`file.*`（list/trash/createFolder/uploadBase64/rename/trashOne/restore/purge）
+- tRPC（`/trpc`）：`auth.*`（登录/登出/me/sso）、`file.*`（文件业务）、`oauthClients.*`（管理员登记 OAuth 应用）
 - Harness（公开、无需登录）：
   - `GET /api/harness/menus` → `{ menus }`
   - `GET /api/harness/tools` → `{ tools }`（name / description / method / path / inputSchema）
+- 文档（公开、无需登录）：
+  - `GET /api/openapi.json` OpenAPI 3.1
+  - `GET /api/mcp.json` MCP 工具清单
+  - `GET /api/llm.txt` 给模型看的入口说明
+  - 控制台页面：`/docs`
 - REST（需 Bearer，与 tools 的 `path` 一致，前缀沿用已有 `/api/files`）：
   - `GET /api/files`、`GET /api/files/trash`
   - `POST /api/files`（上传 base64）、`POST /api/files/folders`
   - `GET /api/files/:id/download`、`PUT /api/files/:id`
   - `POST /api/files/:id/trash`、`POST /api/files/:id/restore`、`DELETE /api/files/:id`
-- MCP（`MCP_ENABLED=1` 时注册）：`POST /mcp`（Streamable HTTP，无状态；`Authorization: Bearer <token>`）
+  - `POST /api/files/:id/preview-link`
+- MCP（`MCP_ENABLED=1` 时注册）：`POST /mcp`（Streamable HTTP，无状态）
 
-工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，Harness 与 MCP 共用。
+登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出、看回收站和下载；`files:write` 才能上传、改名、删除和签发预览链接。
+
+工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，Harness、OpenAPI 与 MCP 共用。
+
+## OAuth 2.0
+
+授权码 + PKCE（仅 S256），公开客户端，不使用 client secret。
+
+| 端点                                          | 说明                                |
+| --------------------------------------------- | ----------------------------------- |
+| `GET /.well-known/oauth-authorization-server` | 发现文档                            |
+| `GET /oauth/authorize`                        | 浏览器同意页                        |
+| `POST /oauth/token`                           | 用授权码或 refresh token 换访问令牌 |
+| `POST /oauth/revoke`                          | 撤销令牌（未知令牌也返回 200）      |
+| `GET /oauth/userinfo`                         | 当前访问令牌对应的用户              |
+| `GET /api/oauth/scopes`                       | 授权范围文案                        |
+| `POST /api/oauth/consent`                     | 已登录用户同意或拒绝                |
+
+管理员在侧栏「OAuth 应用」登记 `client_id`、回调地址和允许的 scope。访问令牌默认 1 小时，刷新令牌默认 30 天并在使用时轮换；授权码重复使用会使整次授权失效。
+
+本地开发把 `APP_BASE_URL` 设为 `http://localhost:5174`，发现文档里的授权页和令牌端点才会落在 Vite 上，由 Vite 把 `/oauth/token` 转到 server。改完表结构后执行 `pnpm db:push`。
 
 ## MCP
 

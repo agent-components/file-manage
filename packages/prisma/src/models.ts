@@ -10,4 +10,9 @@
  */
 export type * from './models/User.js'
 export type * from './models/File.js'
+export type * from './models/OauthClient.js'
+export type * from './models/OauthGrant.js'
+export type * from './models/OauthAuthorizationCode.js'
+export type * from './models/OauthAccessToken.js'
+export type * from './models/OauthRefreshToken.js'
 export type * from './commonInputTypes.js'

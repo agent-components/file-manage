@@ -1,6 +1,19 @@
-import { defineConfig } from "vite";
+import { defineConfig, type ProxyOptions } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+
+function apiProxy(): ProxyOptions {
+  return {
+    target: process.env.VITE_API_TARGET || "http://localhost:3002",
+    changeOrigin: true,
+    configure(proxy) {
+      proxy.on("proxyReq", (proxyReq, req) => {
+        if (req.headers.host) proxyReq.setHeader("x-forwarded-host", req.headers.host);
+        proxyReq.setHeader("x-forwarded-proto", "http");
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [react()],
@@ -12,18 +25,13 @@ export default defineConfig({
   server: {
     port: 5174,
     proxy: {
-      "/trpc": {
-        target: process.env.VITE_API_TARGET || "http://localhost:3002",
-        changeOrigin: true,
-      },
-      "/api": {
-        target: process.env.VITE_API_TARGET || "http://localhost:3002",
-        changeOrigin: true,
-      },
-      "/mcp": {
-        target: process.env.VITE_API_TARGET || "http://localhost:3002",
-        changeOrigin: true,
-      },
+      "/trpc": apiProxy(),
+      "/api": apiProxy(),
+      "/mcp": apiProxy(),
+      "/oauth/token": apiProxy(),
+      "/oauth/revoke": apiProxy(),
+      "/oauth/userinfo": apiProxy(),
+      "/.well-known": apiProxy(),
     },
   },
   build: {

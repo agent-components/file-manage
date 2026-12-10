@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import { config, isTest } from "./config/env.js";
+import { registerDocsRoutes } from "./http/docs.routes.js";
 import { registerOpenApiRoutes } from "./http/openapi/index.js";
 import { registerMcpRoutes } from "./mcp/routes.js";
+import { registerOAuthRoutes } from "./modules/oauth/oauth.routes.js";
 import { appRouter, createContext } from "./trpc/router.js";
 
 /**
@@ -21,7 +23,14 @@ const webDistDir =
   process.env.WEB_DIST_DIR?.trim() ||
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/dist");
 
-const API_PREFIXES = ["/trpc", "/api", "/mcp"];
+const API_PREFIXES = ["/trpc", "/api", "/mcp", "/.well-known"];
+const OAUTH_API_PATHS = new Set(["/oauth/token", "/oauth/revoke", "/oauth/userinfo"]);
+
+function isApiRequest(url: string) {
+  const path = (url.split("?")[0] ?? "").replace(/\/+$/, "") || "/";
+  if (API_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return true;
+  return OAUTH_API_PATHS.has(path);
+}
 
 /** 组装 Fastify 实例：挂载 tRPC、REST 兼容层，以及可选 MCP 端点。 */
 export async function buildServer() {
@@ -67,6 +76,8 @@ export async function buildServer() {
   });
 
   await registerOpenApiRoutes(app);
+  await registerOAuthRoutes(app);
+  await registerDocsRoutes(app);
 
   if (config.mcpEnabled) {
     await registerMcpRoutes(app);
@@ -77,7 +88,7 @@ export async function buildServer() {
     await app.register(fastifyStatic, { root: webDistDir });
     app.setNotFoundHandler((req, reply) => {
       const url = req.raw.url ?? "";
-      if (API_PREFIXES.some((prefix) => url.startsWith(prefix))) {
+      if (isApiRequest(url)) {
         return reply.code(404).send({ error: "Not Found" });
       }
       return reply.sendFile("index.html");

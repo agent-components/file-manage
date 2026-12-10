@@ -1,0 +1,75 @@
+.login-main--solo {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+  max-width: 520px;
+}
+
+.oauth-loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.oauth-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(22, 119, 255, 0.12);
+  color: #1677ff;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.oauth-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.oauth-account {
+  margin: 0 0 12px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.oauth-scopes h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.oauth-scopes ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+}
+
+.oauth-scopes li {
+  margin: 4px 0;
+}
+
+.oauth-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.oauth-clients-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.theme-deep-space-cyan .oauth-account {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 800px) {
+  .oauth-clients-head {
+    flex-direction: column;
+  }
+}

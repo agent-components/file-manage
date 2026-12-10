@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Button, Modal, Typography, message } from "antd";
 import { getClientToken } from "@/services";
 
@@ -54,7 +55,12 @@ export function McpConnectFloat({ open, onClose }: { open: boolean; onClose: () 
       ]}
     >
       <Typography.Paragraph type="secondary">
-        将下面的 JSON 加入支持 MCP 的 Agent 配置（如 Claude Code、Cursor），保存后即可调用文件管理工具。配置中已带上当前登录凭证，凭证失效后重新打开本弹窗复制即可。
+        将下面的 JSON 加入支持 MCP 的 Agent 配置。配置里带的是当前登录会话；第三方应用也可以走
+        OAuth，说明见
+        <Link to="/docs" onClick={onClose}>
+          接口文档
+        </Link>
+        。
       </Typography.Paragraph>
       <pre
         style={{

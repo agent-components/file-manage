@@ -1,6 +1,8 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AuthUser } from "@file-manage/shared";
-import { getCurrentUser } from "../../modules/auth/auth.service.js";
+import { resolveBearerActor, type ApiAuthFailure } from "../../modules/oauth/actor.js";
+import { noteOAuthTokenUse } from "../../modules/oauth/oauth.service.js";
+import { scopeForOperation } from "../../modules/oauth/scopes.js";
 import { isAppError } from "../../shared/errors.js";
 
 /** 宿主调用的接口对外开放 CORS。 */
@@ -18,17 +20,42 @@ export function openApiError(reply: FastifyReply, message: string, status = 400)
     .send({ message });
 }
 
-/** 解析当前登录用户，未登录时直接回 401 并返回 null。 */
+function failAuth(reply: FastifyReply, error: ApiAuthFailure) {
+  if (error.wwwAuthenticate) reply.header("www-authenticate", error.wwwAuthenticate);
+  return openApiError(reply, error.message, error.status);
+}
+
+/**
+ * 解析 OpenAPI 调用方。
+ * 登录会话可用全部接口；OAuth 访问令牌必须带上该操作对应的 scope。
+ */
 export async function requireOpenApiUser(
   req: FastifyRequest,
-  reply: FastifyReply
+  reply: FastifyReply,
+  operation: string
 ): Promise<AuthUser | null> {
-  const user = await getCurrentUser({ headers: req.headers });
-  if (!user) {
-    openApiError(reply, "未登录", 401);
+  const header = req.headers.authorization;
+  const result = await resolveBearerActor(Array.isArray(header) ? header[0] : header);
+  if (!result.ok) {
+    failAuth(reply, result.error);
     return null;
   }
-  return user;
+
+  if (result.actor.scopes) {
+    const required = scopeForOperation(operation);
+    if (!required || !result.actor.scopes.includes(required)) {
+      failAuth(reply, {
+        status: 403,
+        message: "缺少授权范围",
+        code: "INSUFFICIENT_SCOPE",
+        wwwAuthenticate: `Bearer error="insufficient_scope", scope="${required ?? ""}"`,
+      });
+      return null;
+    }
+    noteOAuthTokenUse(result.actor.token);
+  }
+
+  return result.actor.user;
 }
 
 /** 把业务错误转成 { message } + 状态码；未知错误继续向上抛。 */

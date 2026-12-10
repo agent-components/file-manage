@@ -73,3 +73,92 @@ model File {
   @@index([ownerId, parentId])
   @@map("files")
 }
+
+/// OAuth 客户端。回调地址和授权范围由管理员在控制台登记。
+model OauthClient {
+  id            String   @id @default(cuid())
+  clientId      String   @unique
+  name          String
+  description   String?
+  logoUrl       String?
+  redirectUris  String[] @default([])
+  allowedScopes String[] @default([])
+  /// 桌面 / CLI 等无法保管密钥的应用
+  isPublic      Boolean  @default(true)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("oauth_clients")
+}
+
+/// 一次用户授权。同一账号 + 同一应用只保留一条，撤销时写 revokedAt。
+model OauthGrant {
+  id        String    @id @default(cuid())
+  clientId  String
+  account   String
+  scope     String[]  @default([])
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@unique([clientId, account])
+  @@index([account])
+  @@map("oauth_grants")
+}
+
+/// 授权码。只存哈希，短时过期，只能使用一次。
+model OauthAuthorizationCode {
+  id                  String    @id @default(cuid())
+  codeHash            String    @unique
+  clientId            String
+  account             String
+  redirectUri         String
+  codeChallenge       String
+  codeChallengeMethod String    @default("S256")
+  scope               String[]  @default([])
+  expiresAt           DateTime
+  consumedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([account])
+  @@map("oauth_authorization_codes")
+}
+
+/// 不透明访问令牌。前缀 fmo_，只存哈希。
+model OauthAccessToken {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  prefix     String
+  grantId    String
+  clientId   String
+  account    String
+  scope      String[]  @default([])
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([grantId])
+  @@index([account, clientId])
+  @@index([expiresAt])
+  @@map("oauth_access_tokens")
+}
+
+/// 不透明刷新令牌。前缀 fmr_，只存哈希，刷新时轮换。
+model OauthRefreshToken {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  grantId     String
+  clientId    String
+  account     String
+  scope       String[]  @default([])
+  /// 轮换来源，用来识别重放
+  rotatedFrom String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([grantId])
+  @@index([account, clientId])
+  @@map("oauth_refresh_tokens")
+}

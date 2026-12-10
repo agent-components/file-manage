@@ -16,6 +16,15 @@ const TrashPage = lazy(() =>
 const EmbedPreviewPage = lazy(() =>
   import("@/pages/embed/EmbedPreviewPage").then((m) => ({ default: m.EmbedPreviewPage }))
 );
+const ApiDocsPage = lazy(() =>
+  import("@/pages/docs/ApiDocsPage").then((m) => ({ default: m.ApiDocsPage }))
+);
+const OAuthClientsPage = lazy(() =>
+  import("@/pages/settings/OAuthClientsPage").then((m) => ({ default: m.OAuthClientsPage }))
+);
+const AuthorizePage = lazy(() =>
+  import("@/pages/oauth/AuthorizePage").then((m) => ({ default: m.AuthorizePage }))
+);
 
 function PageLoader() {
   return (
@@ -53,6 +62,14 @@ export function App() {
         }
       />
       <Route
+        path="/oauth/authorize"
+        element={
+          <Suspense fallback={<PageLoader />}>
+            <AuthorizePage />
+          </Suspense>
+        }
+      />
+      <Route
         path="/*"
         element={
           <AuthGuard>
@@ -72,6 +89,22 @@ export function App() {
                   element={
                     <Suspense fallback={<PageLoader />}>
                       <TrashPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/docs"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <ApiDocsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/settings/oauth"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <OAuthClientsPage />
                     </Suspense>
                   }
                 />
