@@ -83,6 +83,34 @@ export function ImageZoomStage({ src, alt }: Props) {
     zoomTo(transformRef.current.zoom + delta, centerClient);
   };
 
+  const zoomToRef = useRef(zoomTo);
+  zoomToRef.current = zoomTo;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "=" || event.key === "+") {
+        event.preventDefault();
+        zoomToRef.current(transformRef.current.zoom + ZOOM_STEP);
+      } else if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        zoomToRef.current(transformRef.current.zoom - ZOOM_STEP);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        setTransform(INITIAL);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;

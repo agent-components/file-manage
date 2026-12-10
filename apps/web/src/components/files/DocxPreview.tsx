@@ -5,9 +5,11 @@ import { renderAsync } from "docx-preview";
 type Props = {
   source: Blob;
   className?: string;
+  /** 页面缩放。只改变呈现尺寸，不重新解析文档。 */
+  zoom?: number;
 };
 
-export function DocxPreview({ source, className }: Props) {
+export function DocxPreview({ source, className, zoom = 1 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export function DocxPreview({ source, className }: Props) {
           className="file-preview-docx-host"
           hidden={Boolean(error)}
           aria-hidden={Boolean(error)}
+          style={zoom === 1 ? undefined : { zoom }}
         />
       </Spin>
     </div>

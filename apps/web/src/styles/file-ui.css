@@ -1769,6 +1769,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+.embed-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.embed-zoom {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 2px;
+  border-radius: 8px;
+  background: #f3f6fa;
+}
+
+.embed-zoom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5c6d82;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.embed-zoom button:hover:not(:disabled) {
+  background: #ffffff;
+  color: #1d2b3a;
+}
+
+.embed-zoom button:disabled {
+  color: #c5ced8;
+  cursor: default;
+}
+
+.embed-zoom-label {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+
 .embed-download {
   display: inline-flex;
   align-items: center;
@@ -1864,11 +1912,27 @@
 
 .embed-reader {
   flex: 1;
+  min-height: 0;
   overflow: auto;
-  padding: 24px 16px 40px;
   background:
     radial-gradient(80% 50% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
     linear-gradient(180deg, #efece6 0%, #e7e3db 100%);
+}
+
+.embed-zoom-flow {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 24px 16px 40px;
+}
+
+.embed-zoom-fill {
+  flex: 0 0 auto;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.embed-zoom-sheet {
+  transform-origin: top left;
 }
 
 .embed-reader .file-preview-paper {
@@ -1877,8 +1941,16 @@
 
 .embed-code {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   background: #1c1c1e;
+}
+
+.embed-body.is-image > .file-preview-image,
+.embed-body.is-docx > .file-preview-docx {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
 
 .embed-body.is-docx {
@@ -1889,6 +1961,10 @@
 .embed-body .file-preview-xlsx {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.embed-body.is-spreadsheet .file-preview-xlsx.is-zoomed {
+  overflow: auto;
 }
 
 .embed-fallback {
@@ -1964,7 +2040,7 @@
     gap: 8px;
   }
 
-  .embed-reader {
+  .embed-zoom-flow {
     padding: 12px 8px 24px;
   }
 

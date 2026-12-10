@@ -1,11 +1,12 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Spin } from "antd";
-import { DownloadOutlined, ZoomInOutlined, ZoomOutOutlined } from "@ant-design/icons";
+import { DownloadOutlined, MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { formatFileSize, type PreviewKind } from "@file-manage/shared";
 import { DocxPreview } from "@/components/files/DocxPreview";
+import { ImageZoomStage } from "@/components/files/ImageZoomStage";
 import { FileTypeGlyph } from "@/components/ui";
 import { XlsxViewer } from "react-xlsx-viewer";
 import "react-xlsx-viewer/styles.css";
@@ -32,6 +33,17 @@ function extOf(name: string): string {
   return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
 }
 
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.25;
+const DOC_SCROLLER = ".embed-reader, .embed-code, .file-preview-docx, .file-preview-xlsx";
+
+function clampZoom(value: number) {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(value.toFixed(3))));
+}
+
+type ZoomAnchor = { scroller: HTMLElement; x: number; y: number };
+
 function mediaKindOf(name: string, contentType?: string | null): "video" | "audio" | null {
   const mime = (contentType || "").toLowerCase();
   if (mime.startsWith("video/")) return "video";
@@ -57,26 +69,93 @@ export function EmbedPreviewPage() {
   const [spreadsheetSource, setSpreadsheetSource] = useState<Blob | null>(null);
   const [unsupported, setUnsupported] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(1);
+  const bodyRef = useRef<HTMLElement>(null);
+  const docZoomRef = useRef(false);
 
-  const zoomIn = () => setZoom((value) => Math.min(2, Number((value + 0.25).toFixed(2))));
-  const zoomOut = () => setZoom((value) => Math.max(0.5, Number((value - 0.25).toFixed(2))));
+  const applyZoom = (nextRaw: number, anchor?: ZoomAnchor) => {
+    const prev = zoomRef.current;
+    const next = clampZoom(nextRaw);
+    if (next === prev) return;
+    const ratio = next / prev;
+    zoomRef.current = next;
+    setZoom(next);
+    if (!anchor) return;
+    const { scroller, x, y } = anchor;
+    const left = scroller.scrollLeft;
+    const top = scroller.scrollTop;
+    requestAnimationFrame(() => {
+      scroller.scrollLeft = (left + x) * ratio - x;
+      scroller.scrollTop = (top + y) * ratio - y;
+    });
+  };
+
+  const zoomFromCenter = (nextRaw: number) => {
+    const scroller = bodyRef.current?.querySelector(DOC_SCROLLER);
+    const anchor =
+      scroller instanceof HTMLElement
+        ? { scroller, x: scroller.clientWidth / 2, y: scroller.clientHeight / 2 }
+        : undefined;
+    applyZoom(nextRaw, anchor);
+  };
 
   useEffect(() => {
+    const root = bodyRef.current;
+    if (!root) return;
+
+    const centerAnchor = (): ZoomAnchor | undefined => {
+      const scroller = root.querySelector(DOC_SCROLLER);
+      if (!(scroller instanceof HTMLElement)) return undefined;
+      return { scroller, x: scroller.clientWidth / 2, y: scroller.clientHeight / 2 };
+    };
+
     const onKey = (event: KeyboardEvent) => {
+      if (!docZoomRef.current) return;
       if (!(event.metaKey || event.ctrlKey)) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      ) {
+        return;
+      }
       if (event.key === "=" || event.key === "+") {
         event.preventDefault();
-        zoomIn();
+        applyZoom(zoomRef.current + ZOOM_STEP, centerAnchor());
       } else if (event.key === "-" || event.key === "_") {
         event.preventDefault();
-        zoomOut();
+        applyZoom(zoomRef.current - ZOOM_STEP, centerAnchor());
       } else if (event.key === "0") {
         event.preventDefault();
-        setZoom(1);
+        applyZoom(1, centerAnchor());
       }
     };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!docZoomRef.current) return;
+      // 触控板捏合在 macOS 上会带 ctrlKey；普通滚动仍留给文档本身
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      const factor = event.deltaY > 0 ? 1 / 1.1 : 1.1;
+      const scroller =
+        event.target instanceof Element ? event.target.closest(DOC_SCROLLER) : null;
+      const anchor =
+        scroller instanceof HTMLElement
+          ? {
+              scroller,
+              x: event.clientX - scroller.getBoundingClientRect().left,
+              y: event.clientY - scroller.getBoundingClientRect().top,
+            }
+          : undefined;
+      applyZoom(zoomRef.current * factor, anchor);
+    };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    root.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      root.removeEventListener("wheel", onWheel);
+    };
   }, []);
 
   useEffect(() => {
@@ -91,6 +170,7 @@ export function EmbedPreviewPage() {
     const run = async () => {
       setPhase("loading");
       setError("");
+      zoomRef.current = 1;
       setZoom(1);
       setText("");
       setMarkdownHtml("");
@@ -198,11 +278,12 @@ export function EmbedPreviewPage() {
 
   const contentUrl = `/api/embed/${encodeURIComponent(token)}/content`;
   const mediaKind = meta ? mediaKindOf(meta.name, meta.contentType) : null;
-  const zoomable =
+  const docZoom =
     phase === "ready" &&
     !unsupported &&
     !mediaKind &&
-    Boolean(meta?.kind && ["image", "markdown", "text", "docx", "spreadsheet"].includes(meta.kind));
+    Boolean(meta?.kind && ["markdown", "text", "docx", "spreadsheet"].includes(meta.kind));
+  docZoomRef.current = docZoom;
 
   const renderBody = () => {
     if (phase === "loading") {
@@ -261,11 +342,7 @@ export function EmbedPreviewPage() {
     }
 
     if (meta.kind === "image") {
-      return (
-        <div className="embed-image-stage">
-          <img className="embed-image" src={contentUrl} alt={meta.name} />
-        </div>
-      );
+      return <ImageZoomStage src={contentUrl} alt={meta.name} />;
     }
 
     if (meta.kind === "pdf") {
@@ -275,10 +352,12 @@ export function EmbedPreviewPage() {
     if (meta.kind === "markdown") {
       return (
         <div className="embed-reader">
-          <article
-            className="file-preview-paper"
-            dangerouslySetInnerHTML={{ __html: markdownHtml }}
-          />
+          <div className="embed-zoom-flow" style={{ zoom }}>
+            <article
+              className="file-preview-paper"
+              dangerouslySetInnerHTML={{ __html: markdownHtml }}
+            />
+          </div>
         </div>
       );
     }
@@ -286,7 +365,7 @@ export function EmbedPreviewPage() {
     if (meta.kind === "text") {
       return (
         <div className="embed-code">
-          <pre className="file-preview-code">
+          <pre className="file-preview-code" style={{ zoom }}>
             <code>{text}</code>
           </pre>
         </div>
@@ -295,18 +374,29 @@ export function EmbedPreviewPage() {
 
     if (meta.kind === "spreadsheet" && spreadsheetSource) {
       return (
-        <div className="file-preview-xlsx">
-          <XlsxViewer
-            source={spreadsheetSource}
-            className="file-preview-xlsx-viewer"
-            style={{ height: "100%", width: "100%" }}
-          />
+        <div className={["file-preview-xlsx", zoom !== 1 ? "is-zoomed" : ""].filter(Boolean).join(" ")}>
+          <div className="embed-zoom-fill" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
+            <div
+              className="embed-zoom-sheet"
+              style={{
+                width: `${100 / zoom}%`,
+                height: `${100 / zoom}%`,
+                transform: `scale(${zoom})`,
+              }}
+            >
+              <XlsxViewer
+                source={spreadsheetSource}
+                className="file-preview-xlsx-viewer"
+                style={{ height: "100%", width: "100%" }}
+              />
+            </div>
+          </div>
         </div>
       );
     }
 
     if (meta.kind === "docx" && docxSource) {
-      return <DocxPreview source={docxSource} />;
+      return <DocxPreview source={docxSource} zoom={zoom} />;
     }
 
     return null;
@@ -330,20 +420,55 @@ export function EmbedPreviewPage() {
           ) : null}
         </div>
 
-        {meta ? (
-          <a
-            className="embed-download"
-            href={`${contentUrl}?download=1`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <DownloadOutlined />
-            下载
-          </a>
-        ) : null}
+        <div className="embed-actions">
+          {docZoom ? (
+            <div className="embed-zoom" role="group" aria-label="缩放">
+              <button
+                type="button"
+                title="缩小"
+                aria-label="缩小"
+                disabled={zoom <= MIN_ZOOM}
+                onClick={() => zoomFromCenter(zoomRef.current - ZOOM_STEP)}
+              >
+                <MinusOutlined />
+              </button>
+              <button
+                type="button"
+                className="embed-zoom-label"
+                title="重置为 100%"
+                onClick={() => zoomFromCenter(1)}
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                title="放大"
+                aria-label="放大"
+                disabled={zoom >= MAX_ZOOM}
+                onClick={() => zoomFromCenter(zoomRef.current + ZOOM_STEP)}
+              >
+                <PlusOutlined />
+              </button>
+            </div>
+          ) : null}
+          {meta ? (
+            <a
+              className="embed-download"
+              href={`${contentUrl}?download=1`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <DownloadOutlined />
+              下载
+            </a>
+          ) : null}
+        </div>
       </header>
 
-      <main className={`embed-body is-${mediaKind ?? meta?.kind ?? "unknown"}`}>
+      <main
+        ref={bodyRef}
+        className={`embed-body is-${mediaKind ?? meta?.kind ?? "unknown"}`}
+      >
         {renderBody()}
       </main>
     </div>
