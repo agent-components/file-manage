@@ -198,7 +198,7 @@ export function EmbedPreviewPage() {
       const mediaKind = mediaKindOf(info.name, info.contentType);
 
       // 图片 / PDF / 音视频交给浏览器直接流式加载，不必先下载成 Blob
-      if (info.kind === "image" || info.kind === "pdf" || mediaKind) {
+      if (info.kind === "image" || info.kind === "pdf" || info.kind === "video" || mediaKind) {
         setPhase("ready");
         return;
       }

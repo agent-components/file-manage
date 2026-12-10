@@ -1610,8 +1610,59 @@
   background: #1a1b1e;
 }
 
+.file-preview-shell.is-video {
+  width: min(1100px, 100%);
+  background: #0b0f16;
+}
+
+.file-preview-shell.is-video .file-preview-chrome {
+  background: rgba(28, 30, 34, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.file-preview-shell.is-video .file-preview-close {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.file-preview-shell.is-video .file-preview-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.file-preview-shell.is-video .file-preview-glyph {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.file-preview-shell.is-video .file-preview-title {
+  color: #f5f5f7;
+}
+
+.file-preview-shell.is-video .file-preview-titles,
+.file-preview-shell.is-video .file-preview-chrome-right .ant-btn {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.file-preview-video-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px 24px;
+  background:
+    radial-gradient(70% 60% at 50% 10%, rgba(70, 110, 160, 0.24) 0%, transparent 65%), #0b0f16;
+}
+
+.file-preview-video {
+  width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  background: #000000;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
 .theme-deep-space-cyan .file-preview-shell.is-markdown,
-.theme-deep-space-cyan .file-preview-shell:not(.is-pdf):not(.is-image) {
+.theme-deep-space-cyan .file-preview-shell:not(.is-pdf):not(.is-image):not(.is-video) {
   background: #1a2230;
 }
 

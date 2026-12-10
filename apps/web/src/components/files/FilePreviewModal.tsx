@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, Empty, Spin, Tooltip } from "antd";
 import { CloseOutlined, DownloadOutlined } from "@ant-design/icons";
@@ -6,6 +6,7 @@ import { formatFileSize, type FileListItem } from "@file-manage/shared";
 import { FileTypeGlyph } from "@/components/ui";
 import { DocxPreview } from "@/components/files/DocxPreview";
 import { ImageZoomStage } from "@/components/files/ImageZoomStage";
+import { createPreviewLink } from "@/services";
 import { fetchFileBlob, previewKindOf, type PreviewKind } from "@/utils/preview";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
@@ -32,10 +33,12 @@ function fileExt(name: string): string {
 }
 
 export function FilePreviewModal({ file, open, onClose }: Props) {
+  const alive = useRef(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<PreviewKind | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [markdownHtml, setMarkdownHtml] = useState("");
   const [rawText, setRawText] = useState<string | null>(null);
   const [spreadsheetSource, setSpreadsheetSource] = useState<Blob | null>(null);
@@ -46,6 +49,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
 
     let cancelled = false;
     let createdUrl: string | null = null;
+    alive.current = true;
 
     const run = async () => {
       setLoading(true);
@@ -53,6 +57,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
       setMarkdownHtml("");
       setRawText(null);
       setObjectUrl(null);
+      setMediaUrl(null);
       setSpreadsheetSource(null);
       setDocxSource(null);
 
@@ -65,6 +70,15 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
       }
 
       try {
+        // 视频走限时嵌入地址，浏览器按 Range 边下边播，不必先把整段收进内存。
+        if (previewKind === "video") {
+          const link = await createPreviewLink(file.id);
+          if (cancelled) return;
+          setMediaUrl(`/api/embed/${encodeURIComponent(link.token)}/content`);
+          setLoading(false);
+          return;
+        }
+
         const blob = await fetchFileBlob(file.id);
         if (cancelled) return;
 
@@ -117,6 +131,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
 
     return () => {
       cancelled = true;
+      alive.current = false;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
   }, [open, file]);
@@ -143,6 +158,13 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
 
   const onDownload = () => {
     if (!file) return;
+    if (mediaUrl) {
+      const anchor = document.createElement("a");
+      anchor.href = `${mediaUrl}?download=1`;
+      anchor.download = file.name;
+      anchor.click();
+      return;
+    }
     if (objectUrl) {
       const anchor = document.createElement("a");
       anchor.href = objectUrl;
@@ -210,7 +232,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
                 type="text"
                 icon={<DownloadOutlined />}
                 onClick={onDownload}
-                disabled={loading || (!objectUrl && rawText == null)}
+                disabled={loading || (!objectUrl && rawText == null && !mediaUrl)}
                 aria-label="下载"
               />
             </Tooltip>
@@ -252,6 +274,21 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
               <ImageZoomStage src={objectUrl} alt={file.name} />
             ) : kind === "pdf" && objectUrl ? (
               <iframe className="file-preview-pdf" title={file.name} src={objectUrl} />
+            ) : kind === "video" && mediaUrl ? (
+              <div className="file-preview-video-stage">
+                <video
+                  className="file-preview-video"
+                  src={mediaUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  onError={() => {
+                    if (alive.current) {
+                      setError("浏览器无法播放该视频，请下载后使用本地播放器打开");
+                    }
+                  }}
+                />
+              </div>
             ) : (
               <div className="file-preview-empty" />
             )}

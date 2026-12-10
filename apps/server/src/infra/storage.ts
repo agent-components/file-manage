@@ -1,3 +1,4 @@
+import type { Readable } from "node:stream";
 import {
   CreateBucketCommand,
   DeleteBucketCommand,
@@ -155,16 +156,45 @@ export async function putObject(
 
 export async function getObjectBuffer(ownerId: string, key: string): Promise<Buffer> {
   // 读路径不建桶：桶不存在说明文件也不存在，让底层报 NoSuchBucket/NoSuchKey。
+  const opened = await openObjectStream(ownerId, key);
+  const bytes = await opened.body.transformToByteArray();
+  if (!bytes) throw new Error(`Empty object: ${key}`);
+  return Buffer.from(bytes);
+}
+
+type SdkReadable = Readable & {
+  transformToByteArray: () => Promise<Uint8Array>;
+};
+
+export type ObjectStream = {
+  body: SdkReadable;
+  contentLength?: number;
+  contentRange?: string;
+};
+
+/**
+ * 按可选的 S3 Range（如 `bytes=0-1023`）打开对象流。
+ * 读路径不建桶：桶不存在说明文件也不存在，让底层报 NoSuchBucket/NoSuchKey。
+ */
+export async function openObjectStream(
+  ownerId: string,
+  key: string,
+  range?: string
+): Promise<ObjectStream> {
   const bucket = bucketNameFor(ownerId);
   const res = await getS3Client().send(
     new GetObjectCommand({
       Bucket: bucket,
       Key: key,
+      Range: range,
     })
   );
-  const bytes = await res.Body?.transformToByteArray();
-  if (!bytes) throw new Error(`Empty object: ${key}`);
-  return Buffer.from(bytes);
+  if (!res.Body) throw new Error(`Empty object: ${key}`);
+  return {
+    body: res.Body as ObjectStream["body"],
+    contentLength: res.ContentLength,
+    contentRange: res.ContentRange,
+  };
 }
 
 export async function deleteObjects(ownerId: string, keys: string[]) {

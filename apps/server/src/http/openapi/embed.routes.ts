@@ -1,7 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { getPreviewKind } from "@file-manage/shared";
 import { prisma } from "../../infra/prisma.js";
-import { getObjectBuffer } from "../../infra/storage.js";
 import { createEmbedToken, verifyEmbedToken } from "../../modules/preview/embed.service.js";
 import {
   CORS_HEADERS,
@@ -11,13 +10,7 @@ import {
   replyWithError,
   requireOpenApiUser,
 } from "./helpers.js";
-
-/** 内联/附件下载头，文件名按 RFC 6266 同时给出 ASCII 回退与 UTF-8 编码。 */
-function disposition(filename: string, inline: boolean) {
-  const fallback = filename.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
-  const encoded = encodeURIComponent(filename);
-  return `${inline ? "inline" : "attachment"}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
-}
+import { replyWithStoredObject } from "./object-response.js";
 
 /**
  * 第三方嵌入预览：
@@ -84,15 +77,14 @@ export function registerEmbedRoutes(app: FastifyInstance) {
     if (!row || !row.storageKey) return openApiError(reply, "文件不存在或已删除", 404);
 
     try {
-      const buffer = await getObjectBuffer(payload.ownerId, row.storageKey);
-      return reply
-        .headers(CORS_HEADERS)
-        .header("Content-Type", row.contentType || "application/octet-stream")
-        .header("Content-Disposition", disposition(row.name, download !== "1"))
-        .header("Content-Length", String(buffer.length))
-        .header("Cache-Control", "private, no-store")
-        .header("X-Content-Type-Options", "nosniff")
-        .send(buffer);
+      return await replyWithStoredObject(req, reply, {
+        ownerId: payload.ownerId,
+        storageKey: row.storageKey,
+        filename: row.name,
+        contentType: row.contentType,
+        size: Number(row.size),
+        inline: download !== "1",
+      });
     } catch (error) {
       const code = (error as { name?: string }).name;
       if (code === "NoSuchBucket" || code === "NoSuchKey" || code === "NotFound") {

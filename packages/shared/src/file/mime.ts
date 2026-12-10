@@ -57,6 +57,10 @@ const MIME_BY_EXT: Record<string, string> = {
   webp: "image/webp",
   svg: "image/svg+xml",
   mp4: "video/mp4",
+  m4v: "video/mp4",
+  webm: "video/webm",
+  mov: "video/quicktime",
+  ogv: "video/ogg",
   mp3: "audio/mpeg",
   doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -98,18 +102,22 @@ export function isTextualContentType(contentType: string | null | undefined): bo
   );
 }
 
-/** 浏览器内可预览的类型：markdown / 纯文本 / 表格 / Word / 图片 / PDF */
-export type PreviewKind = "markdown" | "text" | "spreadsheet" | "docx" | "image" | "pdf";
+/** 浏览器内可预览的类型：markdown / 纯文本 / 表格 / Word / 图片 / PDF / 视频 */
+export type PreviewKind = "markdown" | "text" | "spreadsheet" | "docx" | "image" | "pdf" | "video";
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico"]);
+
+/** 浏览器 <video> 可直接解码的容器。mkv / avi / wmv 需要转码，不在此列。 */
+const VIDEO_EXTS = new Set(["mp4", "m4v", "webm", "mov", "ogv"]);
+
+const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/ogg", "video/quicktime"]);
 
 const SPREADSHEET_EXTS = new Set(["xlsx", "xls", "xlsm", "xlsb"]);
 
 /** OOXML Word（.docx）；旧版 .doc 也归入此类，由前端给出不支持提示 */
 const DOCX_EXTS = new Set(["docx", "doc"]);
 
-const DOCX_MIME =
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** 以源码/纯文本方式预览的扩展名（不含 markdown） */
 const TEXT_EXTS = new Set([
@@ -160,10 +168,7 @@ const TEXT_EXTS = new Set([
 ]);
 
 /** 根据文件名与 MIME 推断预览类型；不支持时返回 null。 */
-export function getPreviewKind(
-  name: string,
-  contentType?: string | null
-): PreviewKind | null {
+export function getPreviewKind(name: string, contentType?: string | null): PreviewKind | null {
   const ext = fileExtension(name);
   const base = (name.split("/").pop() ?? name).toLowerCase();
   const mime = (contentType || "").toLowerCase();
@@ -171,6 +176,7 @@ export function getPreviewKind(
   if (ext === "md" || ext === "markdown" || mime === "text/markdown") return "markdown";
   if (ext === "pdf" || mime === "application/pdf") return "pdf";
   if (IMAGE_EXTS.has(ext) || mime.startsWith("image/")) return "image";
+  if (VIDEO_EXTS.has(ext) || VIDEO_MIMES.has(mime)) return "video";
   if (
     SPREADSHEET_EXTS.has(ext) ||
     mime.includes("spreadsheet") ||
@@ -178,11 +184,7 @@ export function getPreviewKind(
   ) {
     return "spreadsheet";
   }
-  if (
-    DOCX_EXTS.has(ext) ||
-    mime === DOCX_MIME ||
-    mime === "application/msword"
-  ) {
+  if (DOCX_EXTS.has(ext) || mime === DOCX_MIME || mime === "application/msword") {
     return "docx";
   }
   if (

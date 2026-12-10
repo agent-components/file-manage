@@ -69,8 +69,17 @@ describe("mime utils", () => {
     expect(getPreviewKind("old.xls")).toBe("spreadsheet");
     expect(getPreviewKind("report.docx")).toBe("docx");
     expect(getPreviewKind("legacy.doc")).toBe("docx");
+    expect(getPreviewKind("clip.mp4")).toBe("video");
+    expect(getPreviewKind("clip.WEBM")).toBe("video");
+    expect(getPreviewKind("clip.mov")).toBe("video");
+    expect(getPreviewKind("x.bin", "video/mp4")).toBe("video");
+    expect(getPreviewKind("movie.mkv")).toBeNull();
+    expect(getPreviewKind("movie.avi")).toBeNull();
     expect(
-      getPreviewKind("x.bin", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+      getPreviewKind(
+        "x.bin",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      )
     ).toBe("docx");
     expect(getPreviewKind("a.zip")).toBeNull();
   });
