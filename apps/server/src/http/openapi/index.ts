@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { registerHarnessRoutes } from "../harness.routes.js";
+import { registerEmbedRoutes } from "./embed.routes.js";
 import { registerFileRoutes } from "./files.routes.js";
 import { CORS_HEADERS } from "./helpers.js";
 
@@ -12,11 +13,11 @@ import { CORS_HEADERS } from "./helpers.js";
 export function registerOpenApiRoutes(app: FastifyInstance) {
   registerHarnessRoutes(app);
   registerFileRoutes(app);
+  registerEmbedRoutes(app);
 
   // ---- 预检 ----
-  app.options("/api/files/*", async (_req, reply) =>
-    reply.code(204).headers(CORS_HEADERS).send()
-  );
+  app.options("/api/files/*", async (_req, reply) => reply.code(204).headers(CORS_HEADERS).send());
+  app.options("/api/embed/*", async (_req, reply) => reply.code(204).headers(CORS_HEADERS).send());
   app.options("/api/harness/*", async (_req, reply) =>
     reply.code(204).headers(CORS_HEADERS).send()
   );

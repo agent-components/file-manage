@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Alert, Button, Card, Form, Input, Spin, Typography } from "antd";
+import { Alert, Button, Form, Input, Spin } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { AppProvider, setupZhCNLocale } from "listpage-components";
 import { exchangeHarnessSso, getClientToken, loginRequest } from "@/services";
 import { usePersistedProTheme } from "@/hooks";
-import { FilesLogo, HarnessOpenNotice } from "@/components/ui";
+import { FileTypeGlyph, FilesLogo, HarnessOpenNotice } from "@/components/ui";
 import { isEmbeddedFrame } from "@/utils";
 import "@/styles/listpage-components.css";
 
@@ -56,7 +56,7 @@ function LoginFormCard() {
 
   if (searchParams.get("harness_sso")?.trim()) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", padding: 48 }}>
+      <div className="login-page login-page--loading">
         <Spin size="large" />
       </div>
     );
@@ -77,52 +77,101 @@ function LoginFormCard() {
   };
 
   return (
-    <Card style={{ width: 400, maxWidth: "92vw" }}>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: 4,
-        }}
-      >
-        <FilesLogo size={48} />
-        <Typography.Title level={3} style={{ margin: 0, textAlign: "center" }}>
-          文件管理
-        </Typography.Title>
+    <div className="login-page">
+      <div className="login-aurora" aria-hidden>
+        <span className="login-blob login-blob--a" />
+        <span className="login-blob login-blob--b" />
+        <span className="login-blob login-blob--c" />
       </div>
-      <Typography.Paragraph type="secondary" style={{ textAlign: "center", marginBottom: 24 }}>
-        登录后继续使用
-      </Typography.Paragraph>
-      {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} /> : null}
-      <Form<LoginForm>
-        layout="vertical"
-        requiredMark={false}
-        onFinish={onFinish}
-        initialValues={{ account: "", password: "" }}
-      >
-        <Form.Item name="account" label="账号" rules={[{ required: true, message: "请输入账号" }]}>
-          <Input
-            size="large"
-            prefix={<UserOutlined />}
-            placeholder="账号"
-            autoComplete="username"
-          />
-        </Form.Item>
-        <Form.Item name="password" label="密码" rules={[{ required: true, message: "请输入密码" }]}>
-          <Input.Password
-            size="large"
-            prefix={<LockOutlined />}
-            placeholder="密码"
-            autoComplete="current-password"
-          />
-        </Form.Item>
-        <Button type="primary" htmlType="submit" size="large" block loading={loading}>
-          登录
-        </Button>
-      </Form>
-    </Card>
+
+      <div className="login-floating" aria-hidden>
+        <div className="login-tile login-tile--folder">
+          <FileTypeGlyph name="项目资料" kind="folder" size={46} />
+        </div>
+        <div className="login-tile login-tile--image">
+          <FileTypeGlyph name="首页截图.png" kind="file" size={42} />
+        </div>
+        <div className="login-tile login-tile--pdf">
+          <FileTypeGlyph name="季度汇报.pdf" kind="file" size={42} />
+        </div>
+        <div className="login-tile login-tile--zip">
+          <FileTypeGlyph name="资料包.zip" kind="file" size={42} />
+        </div>
+      </div>
+
+      <header className="login-topbar">
+        <div className="login-brand">
+          <FilesLogo size={26} />
+          <span className="login-brand-text">文件管理</span>
+        </div>
+        <span className="login-topbar-note">私有部署 · 安全存储</span>
+      </header>
+
+      <main className="login-main">
+        <section className="login-intro">
+          <span className="login-eyebrow">FILE MANAGE · 云盘</span>
+          <h1>
+            把文件放好
+            <br />
+            <em>随时都能找到</em>
+          </h1>
+          <p>上传、整理、预览与分享，一个空间全部搞定。</p>
+          <div className="login-chips">
+            <span className="login-chip">拖拽上传</span>
+            <span className="login-chip">在线预览</span>
+            <span className="login-chip">Agent 接入</span>
+          </div>
+        </section>
+
+        <section className="login-card">
+          <div className="login-card-head">
+            <FilesLogo size={46} />
+            <div className="login-card-titles">
+              <h2>欢迎回来</h2>
+              <p>登录后继续管理你的文件</p>
+            </div>
+          </div>
+
+          {error ? (
+            <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />
+          ) : null}
+
+          <Form<LoginForm>
+            className="login-form"
+            layout="vertical"
+            requiredMark={false}
+            onFinish={onFinish}
+            initialValues={{ account: "", password: "" }}
+          >
+            <Form.Item name="account" rules={[{ required: true, message: "请输入账号" }]}>
+              <Input
+                size="large"
+                prefix={<UserOutlined />}
+                placeholder="账号"
+                aria-label="账号"
+                autoComplete="username"
+              />
+            </Form.Item>
+            <Form.Item name="password" rules={[{ required: true, message: "请输入密码" }]}>
+              <Input.Password
+                size="large"
+                prefix={<LockOutlined />}
+                placeholder="密码"
+                aria-label="密码"
+                autoComplete="current-password"
+              />
+            </Form.Item>
+            <Button type="primary" htmlType="submit" size="large" block loading={loading}>
+              登录
+            </Button>
+          </Form>
+
+          <p className="login-card-tip">使用管理员分配的账号登录</p>
+        </section>
+      </main>
+
+      <footer className="login-footer">File Manage · 文件管理</footer>
+    </div>
   );
 }
 
@@ -131,18 +180,7 @@ export function LoginPage() {
 
   return (
     <AppProvider {...appProviderProps}>
-      <div
-        style={{
-          minHeight: "100vh",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#f5f5f5",
-        }}
-      >
-        <LoginFormCard />
-      </div>
+      <LoginFormCard />
     </AppProvider>
   );
 }

@@ -23,6 +23,7 @@
     "antd": "^6.6.7",
     "dayjs": "^1.11.23",
     "docx-preview": "^0.4.1",
+    "dompurify": "^3.5.1",
     "jszip": "^3.10.2",
     "listpage-components": "^1.0.45",
     "marked": "^18.3.0",

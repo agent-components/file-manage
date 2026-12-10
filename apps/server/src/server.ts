@@ -28,6 +28,8 @@ export async function buildServer() {
   const app = Fastify({
     logger: !isTest,
     bodyLimit: config.maxFileSizeMb * 1024 * 1024,
+    // 嵌入预览令牌放在路径里，默认 100 字符上限不够
+    maxParamLength: 512,
   });
 
   await app.register(cors, {

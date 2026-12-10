@@ -21,13 +21,17 @@ import {
   EditOutlined,
   EyeOutlined,
   FolderAddOutlined,
+  HomeOutlined,
+  LinkOutlined,
   MoreOutlined,
+  SearchOutlined,
   UnorderedListOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { formatFileSize, type FileListItem } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
+import { createPreviewLink, previewEmbedUrl } from "@/services";
 import { canPreview, errorMessage, fileToBase64 } from "@/utils";
 import { FileTypeGlyph } from "@/components/ui";
 import { FilePreviewModal } from "@/components/files/FilePreviewModal";
@@ -61,6 +65,24 @@ async function readEntry(entry: FileSystemEntry, prefix: string, out: PendingUpl
   }
 }
 
+/** 复制文本；剪贴板 API 不可用（非 HTTPS / 旧浏览器）时退回 textarea。 */
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // fall through
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  document.execCommand("copy");
+  document.body.removeChild(area);
+}
+
 export function FilesPage() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -70,11 +92,13 @@ export function FilesPage() {
   const [anchorId, setAnchorId] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("grid");
   const [previewFile, setPreviewFile] = useState<FileListItem | null>(null);
+  const [query, setQuery] = useState("");
 
   const path = searchParams.get("path") ?? "";
   const setPath = (next: string) => {
     setSelectedIds(new Set());
     setAnchorId(null);
+    setQuery("");
     if (next) setSearchParams({ path: next });
     else setSearchParams({});
   };
@@ -149,6 +173,22 @@ export function FilesPage() {
     folderInputRef.current?.setAttribute("directory", "");
   }, []);
 
+  // 侧栏「上传文件」：同页时直接唤起选择框
+  useEffect(() => {
+    const trigger = () => fileInputRef.current?.click();
+    window.addEventListener("file-manage:upload", trigger);
+    return () => window.removeEventListener("file-manage:upload", trigger);
+  }, []);
+
+  // 从其他页面带 upload=1 跳转过来时，挂载后自动唤起一次
+  useEffect(() => {
+    if (searchParams.get("upload") !== "1") return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("upload");
+    setSearchParams(next, { replace: true });
+    fileInputRef.current?.click();
+  }, [searchParams, setSearchParams]);
+
   const enqueueUploads = (items: PendingUpload[]) => {
     if (items.length === 0) return;
     const stats = uploadStatsRef.current;
@@ -215,10 +255,7 @@ export function FilesPage() {
       enqueueUploadsRef.current(
         files.map((file, index) => {
           const generic =
-            !file.name ||
-            file.name === "image.png" ||
-            file.name === "blob" ||
-            file.name === "null";
+            !file.name || file.name === "image.png" || file.name === "blob" || file.name === "null";
           const ext =
             (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace("svg+xml", "svg") ||
             "png";
@@ -355,15 +392,24 @@ export function FilesPage() {
     [list]
   );
 
+  // 客户端搜索：只过滤当前目录，不改动后端查询
+  const visibleList = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    if (!keyword) return sortedList;
+    return sortedList.filter((item) => item.name.toLowerCase().includes(keyword));
+  }, [sortedList, query]);
+
+  const searching = query.trim().length > 0;
+
   const selectedCount = selectedIds.size;
-  const allSelected = sortedList.length > 0 && selectedCount === sortedList.length;
+  const allSelected = visibleList.length > 0 && selectedCount === visibleList.length;
 
   const selectRange = (fromId: string, toId: string) => {
-    const fromIndex = sortedList.findIndex((item) => item.id === fromId);
-    const toIndex = sortedList.findIndex((item) => item.id === toId);
+    const fromIndex = visibleList.findIndex((item) => item.id === fromId);
+    const toIndex = visibleList.findIndex((item) => item.id === toId);
     if (fromIndex < 0 || toIndex < 0) return new Set([toId]);
     const [start, end] = fromIndex < toIndex ? [fromIndex, toIndex] : [toIndex, fromIndex];
-    return new Set(sortedList.slice(start, end + 1).map((item) => item.id));
+    return new Set(visibleList.slice(start, end + 1).map((item) => item.id));
   };
 
   const onItemSelect = (item: FileListItem, event: React.MouseEvent | React.KeyboardEvent) => {
@@ -427,6 +473,9 @@ export function FilesPage() {
     if (item.kind === "file" && canPreview(item.name, item.contentType)) {
       items.push({ key: "preview", label: "预览", icon: <EyeOutlined /> });
     }
+    if (item.kind === "file") {
+      items.push({ key: "embed", label: "复制嵌入链接", icon: <LinkOutlined /> });
+    }
     items.push(
       { key: "rename", label: "重命名", icon: <EditOutlined /> },
       { key: "trash", label: "移入回收站", icon: <DeleteOutlined />, danger: true }
@@ -434,9 +483,20 @@ export function FilesPage() {
     return items;
   };
 
+  const onCopyEmbedLink = async (item: FileListItem) => {
+    try {
+      const { token } = await createPreviewLink(item.id);
+      await copyText(previewEmbedUrl(token));
+      message.success("嵌入链接已复制，可直接用于 iframe");
+    } catch (error) {
+      message.error(errorMessage(error, "生成嵌入链接失败"));
+    }
+  };
+
   const onItemMenuClick = (item: FileListItem, key: string, domEvent: React.SyntheticEvent) => {
     domEvent.stopPropagation();
     if (key === "preview") setPreviewFile(item);
+    else if (key === "embed") void onCopyEmbedLink(item);
     else if (key === "rename") onRename(item.id, item.name);
     else trashMutation.mutate({ id: item.id });
   };
@@ -452,48 +512,60 @@ export function FilesPage() {
       }}
     >
       {contextHolder}
-      {dragging ? <div className="file-dropzone">松开鼠标，上传到当前目录</div> : null}
-
-      <div className="file-topbar">
-        <div className="file-topbar-left">
-          <Breadcrumb
-            className="file-path"
-            items={crumbs.map((item, index) => ({
-              title:
-                index === crumbs.length - 1 ? (
-                  <span className="file-path-current">{item.title}</span>
-                ) : (
-                  <a onClick={() => setPath(item.path)}>{item.title}</a>
-                ),
-            }))}
-          />
-          <span className="file-topbar-meta">
-            {list.length} 项
-            {totalSize > 0 ? ` · ${formatFileSize(totalSize)}` : ""}
-          </span>
+      {dragging ? (
+        <div className="file-dropzone">
+          <UploadOutlined className="file-dropzone-icon" />
+          <span>松开鼠标，上传到当前目录</span>
         </div>
-        <div className="file-topbar-actions">
-          <Segmented
-            size="small"
-            value={view}
-            onChange={(value) => setView(value as ViewMode)}
-            options={[
-              { value: "grid", icon: <AppstoreOutlined />, className: "file-view-opt" },
-              { value: "list", icon: <UnorderedListOutlined />, className: "file-view-opt" },
-            ]}
-          />
-          <Button size="small" icon={<FolderAddOutlined />} onClick={onCreateFolder}>
+      ) : null}
+
+      <section className="file-hero">
+        <span className="file-hero-art" aria-hidden>
+          <FileTypeGlyph name="" kind="folder" size={104} />
+        </span>
+
+        <div className="file-hero-copy">
+          {path ? (
+            <Breadcrumb
+              className="file-path"
+              items={crumbs.slice(0, -1).map((item, index) => ({
+                title: (
+                  <a className="file-path-link" onClick={() => setPath(item.path)}>
+                    {index === 0 ? (
+                      <>
+                        <HomeOutlined className="file-path-home" /> {item.title}
+                      </>
+                    ) : (
+                      item.title
+                    )}
+                  </a>
+                ),
+              }))}
+            />
+          ) : null}
+
+          <div className="file-hero-title-row">
+            <h1 title={crumbs[crumbs.length - 1]?.title}>{crumbs[crumbs.length - 1]?.title}</h1>
+            <span className="file-hero-count">{list.length} 项</span>
+          </div>
+          <div className="file-hero-meta">
+            {totalSize > 0 ? `共 ${formatFileSize(totalSize)} · ` : ""}
+            拖拽文件到页面即可上传
+          </div>
+        </div>
+
+        <div className="file-hero-actions">
+          <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
             新建文件夹
           </Button>
           <Space.Compact>
             <Button
               type="primary"
-              size="small"
               icon={<UploadOutlined />}
               loading={uploading}
               onClick={() => fileInputRef.current?.click()}
             >
-              上传
+              上传文件
             </Button>
             <Dropdown
               trigger={["click"]}
@@ -510,36 +582,97 @@ export function FilesPage() {
             >
               <Button
                 type="primary"
-                size="small"
                 icon={<DownOutlined />}
                 aria-label="更多上传方式"
                 loading={uploading}
               />
             </Dropdown>
           </Space.Compact>
-          <input ref={fileInputRef} type="file" multiple hidden onChange={onInputChange} />
-          <input ref={folderInputRef} type="file" multiple hidden onChange={onInputChange} />
+        </div>
+      </section>
+
+      <div className="file-toolbar">
+        <div className="file-toolbar-left">
+          <Input
+            className="file-search"
+            allowClear
+            prefix={<SearchOutlined />}
+            placeholder="搜索当前文件夹"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setSelectedIds(new Set());
+              setAnchorId(null);
+            }}
+          />
+          {searching ? (
+            <span className="file-toolbar-result">找到 {visibleList.length} 项</span>
+          ) : null}
+        </div>
+        <div className="file-toolbar-right">
+          <Segmented
+            value={view}
+            onChange={(value) => setView(value as ViewMode)}
+            options={[
+              { value: "grid", icon: <AppstoreOutlined /> },
+              { value: "list", icon: <UnorderedListOutlined /> },
+            ]}
+          />
         </div>
       </div>
 
-      <div className={["file-canvas", view === "list" ? "file-canvas--list" : ""].filter(Boolean).join(" ")}>
+      <input ref={fileInputRef} type="file" multiple hidden onChange={onInputChange} />
+      <input ref={folderInputRef} type="file" multiple hidden onChange={onInputChange} />
+
+      <div
+        className={["file-canvas", view === "list" ? "file-canvas--list" : ""]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <Spin spinning={isFetching}>
-          {sortedList.length === 0 ? (
-            <div className="file-empty">
-              <span className="file-empty-icon">
-                <FileTypeGlyph name="" kind="folder" size={64} />
-              </span>
-              <span>这个文件夹为空</span>
-            </div>
+          {visibleList.length === 0 ? (
+            searching ? (
+              <div className="file-empty">
+                <span className="file-empty-art file-empty-art--search">
+                  <SearchOutlined />
+                </span>
+                <div className="file-empty-title">没有找到匹配的文件</div>
+                <div className="file-empty-desc">换个关键词试试，或清除搜索查看全部</div>
+                <div className="file-empty-actions">
+                  <Button onClick={() => setQuery("")}>清除搜索</Button>
+                </div>
+              </div>
+            ) : (
+              <div className="file-empty">
+                <span className="file-empty-art">
+                  <FileTypeGlyph name="" kind="folder" size={76} />
+                </span>
+                <div className="file-empty-title">这个文件夹是空的</div>
+                <div className="file-empty-desc">拖拽文件到这里，或选择下面的方式上传</div>
+                <div className="file-empty-actions">
+                  <Button
+                    type="primary"
+                    icon={<UploadOutlined />}
+                    loading={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    上传文件
+                  </Button>
+                  <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
+                    新建文件夹
+                  </Button>
+                </div>
+              </div>
+            )
           ) : view === "grid" ? (
             <div className="file-grid">
-              {sortedList.map((item) => {
+              {visibleList.map((item) => {
                 const selected = selectedIds.has(item.id);
                 return (
                   <div
                     key={item.id}
                     className={[
-                      "file-cell",
+                      "file-card",
                       item.kind === "folder" ? "is-folder" : "",
                       selected ? "is-selected" : "",
                     ]
@@ -560,7 +693,7 @@ export function FilesPage() {
                     aria-selected={selected}
                   >
                     <span
-                      className="file-cell-check"
+                      className="file-card-check"
                       onClick={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
                     >
@@ -570,12 +703,19 @@ export function FilesPage() {
                         aria-label={`选择 ${item.name}`}
                       />
                     </span>
-                    <span className="file-cell-icon">
-                      <FileTypeGlyph name={item.name} kind={item.kind} size={item.kind === "folder" ? 52 : 48} />
+                    <span className="file-card-icon">
+                      <FileTypeGlyph
+                        name={item.name}
+                        kind={item.kind}
+                        size={item.kind === "folder" ? 60 : 54}
+                      />
                     </span>
                     <Tooltip title={item.name} mouseEnterDelay={0.35}>
-                      <span className="file-cell-name">{item.name}</span>
+                      <span className="file-card-name">{item.name}</span>
                     </Tooltip>
+                    <span className="file-card-meta">
+                      {item.kind === "folder" ? "文件夹" : formatFileSize(item.size)}
+                    </span>
 
                     <Dropdown
                       trigger={["click"]}
@@ -585,7 +725,7 @@ export function FilesPage() {
                       }}
                     >
                       <Button
-                        className="file-cell-action"
+                        className="file-card-action"
                         type="text"
                         size="small"
                         icon={<MoreOutlined />}
@@ -606,8 +746,8 @@ export function FilesPage() {
                     indeterminate={selectedCount > 0 && !allSelected}
                     onChange={(event) => {
                       if (event.target.checked) {
-                        setSelectedIds(new Set(sortedList.map((item) => item.id)));
-                        setAnchorId(sortedList[0]?.id ?? null);
+                        setSelectedIds(new Set(visibleList.map((item) => item.id)));
+                        setAnchorId(visibleList[0]?.id ?? null);
                       } else {
                         setSelectedIds(new Set());
                         setAnchorId(null);
@@ -622,7 +762,7 @@ export function FilesPage() {
                 <span className="file-time">修改时间</span>
                 <span className="file-row-action" />
               </div>
-              {sortedList.map((item) => {
+              {visibleList.map((item) => {
                 const selected = selectedIds.has(item.id);
                 return (
                   <div
@@ -656,7 +796,7 @@ export function FilesPage() {
                       />
                     </span>
                     <span className="file-row-icon">
-                      <FileTypeGlyph name={item.name} kind={item.kind} size={24} />
+                      <FileTypeGlyph name={item.name} kind={item.kind} size={26} />
                     </span>
                     <Tooltip title={item.name} mouseEnterDelay={0.35}>
                       <span className="file-name">{item.name}</span>
@@ -703,8 +843,8 @@ export function FilesPage() {
                 setSelectedIds(new Set());
                 setAnchorId(null);
               } else {
-                setSelectedIds(new Set(sortedList.map((item) => item.id)));
-                setAnchorId(sortedList[0]?.id ?? null);
+                setSelectedIds(new Set(visibleList.map((item) => item.id)));
+                setAnchorId(visibleList[0]?.id ?? null);
               }
             }}
           >

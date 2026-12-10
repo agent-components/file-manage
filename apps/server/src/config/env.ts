@@ -29,6 +29,10 @@ export const config = {
   mcpEnabled: readToggle(process.env.MCP_ENABLED),
   /** 单文件大小上限（MB），默认 100 */
   maxFileSizeMb: readPositiveInt(process.env.MAX_FILE_SIZE_MB, 100),
+  /** 嵌入预览链接签名密钥；生产环境必须配置，开发环境留空使用本地默认值 */
+  previewLinkSecret: process.env.PREVIEW_LINK_SECRET?.trim() || "",
+  /** 嵌入预览链接有效期（小时），默认 7 天 */
+  previewLinkTtlMs: readPositiveInt(process.env.PREVIEW_LINK_TTL_HOURS, 168) * 60 * 60 * 1000,
 } as const;
 
 export const isProduction = config.nodeEnv === "production";

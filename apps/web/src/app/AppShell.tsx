@@ -1,11 +1,12 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "antd";
+import { ThunderboltOutlined, UploadOutlined } from "@ant-design/icons";
 import {
   AppProvider,
   Layout,
   findMenuLeafByPath,
   setupZhCNLocale,
-  useLayoutTabs,
   type LayoutMenuNode,
   type LayoutMenuSection,
 } from "listpage-components";
@@ -31,9 +32,11 @@ const MENU: LayoutMenuNode[] = HARNESS_MENUS.filter((item) => item.path).map((it
   href: item.path,
 }));
 
-/** 合并为单一 section，避免 leaf→section 归一化后的 16px 段间距 */
+/** 合并为单一 section，侧栏展示为「我的空间」 */
 const MENU_SECTIONS: LayoutMenuSection[] = [
   {
+    key: "workspace",
+    title: "我的空间",
     collapsible: false,
     items: MENU.map((node) => ({
       key: node.key,
@@ -44,27 +47,10 @@ const MENU_SECTIONS: LayoutMenuSection[] = [
   },
 ];
 
-const APP_LOGO = <FilesLogo size={28} />;
+const APP_LOGO = <FilesLogo size={30} />;
 
-const TAB_ROUTES = MENU.filter((m) => m.href).map((m) => ({
-  key: m.key,
-  path: m.href!,
-  label: m.label,
-  icon: m.icon,
-}));
-
-/** 详情页等子路径归一到菜单路由，避免 useLayoutTabs 精确匹配失败后回退到 routes[0] */
-function resolveTabPathname(pathname: string): string {
-  let best: (typeof TAB_ROUTES)[number] | undefined;
-  for (const route of TAB_ROUTES) {
-    if (pathname === route.path || pathname.startsWith(`${route.path}/`)) {
-      if (!best || route.path.length > best.path.length) {
-        best = route;
-      }
-    }
-  }
-  return best?.path ?? pathname;
-}
+/** 侧栏上传按钮与文件页联动的全局事件名 */
+const UPLOAD_EVENT = "file-manage:upload";
 
 function ShellInner({ children, user }: { children: React.ReactNode; user: ClientUser | null }) {
   const location = useLocation();
@@ -73,39 +59,41 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
   const [mcpOpen, setMcpOpen] = useState(false);
 
   const pathname = location.pathname;
+  const selected = findMenuLeafByPath(MENU, pathname);
 
-  const tabPathname = useMemo(() => resolveTabPathname(pathname), [pathname]);
-  const selected = findMenuLeafByPath(MENU, pathname) ?? findMenuLeafByPath(MENU, tabPathname);
-
-  const onNavigate = useCallback(
-    (path: string) => {
-      navigate(path);
+  const onMenuChange = useCallback(
+    (key: string) => {
+      const target = MENU.find((item) => item.key === key);
+      if (target?.href) navigate(target.href);
     },
     [navigate]
   );
 
-  const { tabs, activeKey, activateTab, closeTab, reorderTabs, openTab } = useLayoutTabs({
-    routes: TAB_ROUTES,
-    pathname: tabPathname,
-    navigate: onNavigate,
-    homepageKey: "files",
-  });
+  const onUpload = () => {
+    // 文件页监听事件唤起选择框；其他页面先回到文件页再触发
+    if (pathname !== "/files") {
+      navigate("/files?upload=1");
+      return;
+    }
+    window.dispatchEvent(new Event(UPLOAD_EVENT));
+  };
 
-  const layoutTabs = useMemo(
-    () => ({
-      items: tabs.map((t) => ({
-        key: t.key,
-        label: t.label,
-        icon: t.icon,
-        pinned: t.pinned,
-        closable: !t.pinned,
-      })),
-      activeKey,
-      onChange: (key: string) => activateTab(key),
-      onClose: (key: string) => closeTab(key),
-      onReorder: (fromKey: string, toIndex: number) => reorderTabs(fromKey, toIndex),
-    }),
-    [tabs, activeKey, activateTab, closeTab, reorderTabs]
+  const sidebarActions = (
+    <div className="app-sidebar-actions">
+      <Button type="primary" block icon={<UploadOutlined />} onClick={onUpload}>
+        上传文件
+      </Button>
+      <button type="button" className="app-sidebar-mcp" onClick={() => setMcpOpen(true)}>
+        <span className="app-sidebar-mcp-icon">
+          <ThunderboltOutlined />
+        </span>
+        <span className="app-sidebar-mcp-text">
+          <strong>接入 MCP</strong>
+          <small>让 Agent 管理文件</small>
+        </span>
+        <span className="app-sidebar-mcp-arrow">→</span>
+      </button>
+    </div>
   );
 
   const onLogout = async () => {
@@ -123,12 +111,12 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
         logo={APP_LOGO}
         menuSections={MENU_SECTIONS}
         selectedMenuKey={selected?.key}
-        onMenuChange={(key) => openTab(key)}
+        onMenuChange={onMenuChange}
         sidebarTheme={sidebarTheme}
         sideNavCollapsible
-        contentPadding={16}
+        contentPadding={24}
         height="fill"
-        tabs={layoutTabs}
+        actions={sidebarActions}
         userProfile={{
           name: user?.displayName || user?.account || "未登录",
           items: [

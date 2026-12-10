@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Button, Popconfirm, Spin, message } from "antd";
-import { DeleteOutlined, UndoOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, DeleteOutlined, UndoOutlined } from "@ant-design/icons";
 import { formatFileSize } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
 import { errorMessage } from "@/utils";
@@ -10,6 +11,7 @@ import "@/styles/file-ui.css";
 export function TrashPage() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [messageApi, contextHolder] = message.useMessage();
 
   const { data, isFetching } = useQuery(trpc.file.trash.queryOptions());
@@ -42,19 +44,44 @@ export function TrashPage() {
   return (
     <div className="file-page">
       {contextHolder}
-      <div className="file-head">
-        <h1>回收站</h1>
-        <p>{list.length} 项</p>
-      </div>
+      <section className="file-hero">
+        <span className="file-hero-art" aria-hidden>
+          <DeletedFileGlyph size={96} />
+        </span>
 
-      <div className="file-canvas" style={list.length === 0 ? undefined : { padding: 0 }}>
+        <div className="file-hero-copy">
+          <div className="file-hero-title-row">
+            <h1>回收站</h1>
+            <span className="file-hero-count">{list.length} 项</span>
+          </div>
+          <div className="file-hero-meta">已删除的文件可以在这里恢复，或彻底删除</div>
+        </div>
+
+        <div className="file-hero-actions">
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate("/files")}>
+            返回文件列表
+          </Button>
+        </div>
+      </section>
+
+      <div className={`file-canvas${list.length > 0 ? " file-canvas--list" : ""}`}>
         <Spin spinning={isFetching}>
           {list.length === 0 ? (
             <div className="file-empty">
-              <span className="file-empty-icon">
-                <DeletedFileGlyph size={56} />
+              <span className="file-empty-art">
+                <DeletedFileGlyph size={58} />
               </span>
-              <span>回收站是空的</span>
+              <div className="file-empty-title">回收站是空的</div>
+              <div className="file-empty-desc">删除的文件会先放到这里，可随时恢复</div>
+              <div className="file-empty-actions">
+                <Button
+                  type="primary"
+                  icon={<ArrowLeftOutlined />}
+                  onClick={() => navigate("/files")}
+                >
+                  返回文件列表
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="file-list">

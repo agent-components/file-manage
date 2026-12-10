@@ -7,6 +7,7 @@ import { FileTypeGlyph } from "@/components/ui";
 import { DocxPreview } from "@/components/files/DocxPreview";
 import { ImageZoomStage } from "@/components/files/ImageZoomStage";
 import { fetchFileBlob, previewKindOf, type PreviewKind } from "@/utils/preview";
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { XlsxViewer } from "react-xlsx-viewer";
 import "react-xlsx-viewer/styles.css";
@@ -74,7 +75,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
           if (previewKind === "markdown") {
             const html = await marked.parse(text);
             if (cancelled) return;
-            setMarkdownHtml(typeof html === "string" ? html : String(html));
+            setMarkdownHtml(DOMPurify.sanitize(typeof html === "string" ? html : String(html)));
           }
         } else if (previewKind === "spreadsheet") {
           const ext = fileExt(file.name);
@@ -93,10 +94,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
           createdUrl = URL.createObjectURL(blob);
           setObjectUrl(createdUrl);
           const mime = (file.contentType || "").toLowerCase();
-          if (
-            UNSUPPORTED_DOCX_EXT.has(ext) ||
-            (ext !== "docx" && mime === "application/msword")
-          ) {
+          if (UNSUPPORTED_DOCX_EXT.has(ext) || (ext !== "docx" && mime === "application/msword")) {
             setError("暂不支持预览旧版 .doc，请下载后使用 Word 打开");
             setLoading(false);
             return;
@@ -166,13 +164,28 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
   if (!open || !file || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="file-preview-overlay" role="dialog" aria-modal="true" aria-label={`预览 ${file.name}`}>
-      <button type="button" className="file-preview-backdrop" aria-label="关闭预览" onClick={onClose} />
+    <div
+      className="file-preview-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`预览 ${file.name}`}
+    >
+      <button
+        type="button"
+        className="file-preview-backdrop"
+        aria-label="关闭预览"
+        onClick={onClose}
+      />
 
       <div className={["file-preview-shell", kind ? `is-${kind}` : ""].filter(Boolean).join(" ")}>
         <header className="file-preview-chrome">
           <div className="file-preview-chrome-left">
-            <button type="button" className="file-preview-close" onClick={onClose} aria-label="关闭">
+            <button
+              type="button"
+              className="file-preview-close"
+              onClick={onClose}
+              aria-label="关闭"
+            >
               <CloseOutlined />
             </button>
             <div className="file-preview-identity">

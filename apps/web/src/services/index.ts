@@ -9,3 +9,4 @@ export {
   logoutRequest,
   fetchCurrentUser,
 } from "./auth";
+export { createPreviewLink, previewEmbedUrl, type PreviewLink } from "./embed";
