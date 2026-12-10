@@ -70,7 +70,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
       }
 
       try {
-        // 视频走限时嵌入地址，浏览器按 Range 边下边播，不必先把整段收进内存。
+        // 视频走嵌入地址，浏览器按 Range 边下边播，不必先把整段收进内存。
         if (previewKind === "video") {
           const link = await createPreviewLink(file.id);
           if (cancelled) return;

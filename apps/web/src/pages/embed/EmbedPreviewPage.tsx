@@ -19,7 +19,6 @@ type EmbedMeta = {
   size: number;
   contentType: string | null;
   kind: PreviewKind | null;
-  expiresAt: string;
 };
 
 type Phase = "loading" | "ready" | "error";
@@ -182,7 +181,7 @@ export function EmbedPreviewPage() {
       const metaBody = (await metaRes.json().catch(() => ({}))) as EmbedMeta & {
         message?: string;
       };
-      if (!metaRes.ok) throw new Error(metaBody.message || "预览链接无效或已过期");
+      if (!metaRes.ok) throw new Error(metaBody.message || "预览链接无效");
       if (cancelled) return;
 
       const info: EmbedMeta = {
@@ -190,7 +189,6 @@ export function EmbedPreviewPage() {
         size: metaBody.size,
         contentType: metaBody.contentType,
         kind: metaBody.kind,
-        expiresAt: metaBody.expiresAt,
       };
       setMeta(info);
 
@@ -302,7 +300,7 @@ export function EmbedPreviewPage() {
               <FileTypeGlyph name="" kind="folder" size={64} />
             </span>
             <h2>无法预览</h2>
-            <p>{error || "预览链接无效或已过期，请联系分享者重新生成。"}</p>
+            <p>{error || "预览链接无效，请联系分享者重新生成。"}</p>
           </div>
         </div>
       );

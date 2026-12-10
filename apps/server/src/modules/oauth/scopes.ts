@@ -24,16 +24,11 @@ const OPERATION_SCOPE: Record<ToolName, OAuthScope> = {
   trash_file: "files:write",
   restore_file: "files:write",
   purge_file: "files:write",
-};
-
-/** 不在 MCP 工具清单里、但仍走 OpenAPI 的操作。 */
-const EXTRA_SCOPE = {
   create_preview_link: "files:write",
-} as const satisfies Record<string, OAuthScope>;
+};
 
 export function scopeForOperation(operation: string): OAuthScope | null {
   if (operation in OPERATION_SCOPE) return OPERATION_SCOPE[operation as ToolName];
-  if (operation in EXTRA_SCOPE) return EXTRA_SCOPE[operation as keyof typeof EXTRA_SCOPE];
   return null;
 }
 
@@ -43,7 +38,7 @@ export const OAUTH_SCOPE_GROUPS = [
     title: "文件",
     scopes: [
       { scope: "files:read", label: "查看、下载你的文件，并浏览回收站" },
-      { scope: "files:write", label: "上传、新建、重命名、删除文件，以及签发预览链接" },
+      { scope: "files:write", label: "上传、新建、重命名、删除文件，以及签发永久预览链接" },
     ],
   },
 ] as const;

@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { PassThrough, Transform, type Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import {
   guessContentType,
   joinPath,
@@ -7,7 +9,7 @@ import {
   type FileListItem,
 } from "@file-manage/shared";
 import { prisma } from "../../infra/prisma.js";
-import { deleteObjects, objectKey, putObject } from "../../infra/storage.js";
+import { deleteObjects, objectKey, putObject, putObjectStream } from "../../infra/storage.js";
 import { FileError } from "../../shared/errors.js";
 
 type FileRow = {
@@ -153,14 +155,20 @@ async function ensureFolders(ownerId: string, dirPath: string): Promise<void> {
   }
 }
 
-/** 上传文件；同名时覆盖旧版本。名称可带 /，用于目录上传时自动补建中间目录。 */
-export async function uploadFile(
-  ownerId: string,
+export type ResolvedUpload = {
+  cleanName: string;
+  path: string;
+  directory: string;
+  needsFolders: boolean;
+  contentType: string;
+};
+
+/** 解析上传目标。名称可带 /，中间目录由调用方按 needsFolders 补建。 */
+export function resolveUploadTarget(
   parentPath: string,
   name: string,
-  body: Buffer,
   contentType?: string
-): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
+): ResolvedUpload {
   const rawName = name.trim().replace(/\\/g, "/");
   if (!rawName) throw new FileError("文件名不能为空");
 
@@ -172,26 +180,33 @@ export async function uploadFile(
   if (!cleanName) throw new FileError("文件名不能为空");
 
   const dir = segments.join("/");
-  const targetParent = dir ? joinPath(parentPath, dir) : normalizePath(parentPath);
-  if (dir) await ensureFolders(ownerId, targetParent);
+  const directory = dir ? joinPath(parentPath, dir) : normalizePath(parentPath);
+  return {
+    cleanName,
+    path: joinPath(directory, cleanName),
+    directory,
+    needsFolders: Boolean(dir),
+    contentType: contentType?.trim() || guessContentType(cleanName),
+  };
+}
 
-  const path = joinPath(targetParent, cleanName);
-  const resolvedType = contentType?.trim() || guessContentType(cleanName);
-  const sha256 = createHash("sha256").update(body).digest("hex");
-  const key = objectKey(ownerId, path);
-
-  await putObject(ownerId, key, body, resolvedType);
-
+async function persistUploadedFile(
+  ownerId: string,
+  target: ResolvedUpload,
+  size: number,
+  sha256: string
+): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
+  const key = objectKey(ownerId, target.path);
   const existing = await prisma.file.findUnique({
-    where: { ownerId_path: { ownerId, path } },
+    where: { ownerId_path: { ownerId, path: target.path } },
   });
 
   const row = existing
     ? await prisma.file.update({
         where: { id: existing.id },
         data: {
-          size: body.byteLength,
-          contentType: resolvedType,
+          size,
+          contentType: target.contentType,
           storageKey: key,
           sha256,
           deletedAt: null,
@@ -201,12 +216,12 @@ export async function uploadFile(
     : await prisma.file.create({
         data: {
           ownerId,
-          path,
-          name: cleanName,
+          path: target.path,
+          name: target.cleanName,
           kind: "FILE",
           parentId: null,
-          size: body.byteLength,
-          contentType: resolvedType,
+          size,
+          contentType: target.contentType,
           storageKey: key,
           sha256,
           updatedAt: new Date(),
@@ -217,6 +232,91 @@ export async function uploadFile(
     item: toFileListItem(row),
     action: existing ? "overwrite" : "create",
   };
+}
+
+/** 上传文件；同名时覆盖旧版本。名称可带 /，用于目录上传时自动补建中间目录。 */
+export async function uploadFile(
+  ownerId: string,
+  parentPath: string,
+  name: string,
+  body: Buffer,
+  contentType?: string
+): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
+  const target = resolveUploadTarget(parentPath, name, contentType);
+  if (target.needsFolders) await ensureFolders(ownerId, target.directory);
+
+  const sha256 = createHash("sha256").update(body).digest("hex");
+  const key = objectKey(ownerId, target.path);
+  await putObject(ownerId, key, body, target.contentType);
+  return persistUploadedFile(ownerId, target, body.byteLength, sha256);
+}
+
+/**
+ * 流式上传。请求体经一个很小的变换计算 SHA-256，同时转发给对象存储。
+ * contentLength 必须与实际字节数一致，对象存储才能按已知长度直传。
+ */
+export async function uploadFileStream(
+  ownerId: string,
+  parentPath: string,
+  name: string,
+  source: Readable,
+  contentLength: number,
+  contentType?: string
+): Promise<{ item: FileListItem; action: "create" | "overwrite" }> {
+  if (!Number.isSafeInteger(contentLength) || contentLength < 0) {
+    throw new FileError("Content-Length 不合法", 400);
+  }
+
+  source.pause();
+  const target = resolveUploadTarget(parentPath, name, contentType);
+  if (target.needsFolders) await ensureFolders(ownerId, target.directory);
+
+  const hash = createHash("sha256");
+  let size = 0;
+  const tap = new Transform({
+    transform(chunk, _encoding, callback) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      size += buf.length;
+      if (size > contentLength) {
+        callback(new FileError("请求体超过 Content-Length"));
+        return;
+      }
+      hash.update(buf);
+      callback(null, buf);
+    },
+  });
+  const body = new PassThrough();
+  const key = objectKey(ownerId, target.path);
+  let sendError: unknown;
+  // 写对象失败时立刻毁掉转发流，避免管道还在等读取方而卡住。
+  const sendPromise = putObjectStream(ownerId, key, body, contentLength, target.contentType).catch(
+    (error: unknown) => {
+      sendError = error;
+      body.destroy(error instanceof Error ? error : undefined);
+      throw error;
+    }
+  );
+
+  try {
+    await pipeline(source, tap, body);
+    if (size !== contentLength) throw new FileError("请求体长度与 Content-Length 不一致");
+    await sendPromise;
+  } catch (error) {
+    body.destroy(error instanceof Error ? error : undefined);
+    await sendPromise.catch(() => undefined);
+    throw asUploadError(error instanceof FileError ? error : (sendError ?? error));
+  }
+
+  return persistUploadedFile(ownerId, target, size, hash.digest("hex"));
+}
+
+function asUploadError(error: unknown): unknown {
+  if (error instanceof FileError) return error;
+  const code = (error as NodeJS.ErrnoException).code;
+  if (code === "ERR_STREAM_PREMATURE_CLOSE" || code === "ECONNRESET" || code === "EPIPE") {
+    return new FileError("上传中断", 400);
+  }
+  return error;
 }
 
 /** 重命名文件或目录。 */

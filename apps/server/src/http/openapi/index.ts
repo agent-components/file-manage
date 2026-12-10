@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { registerContentRoutes } from "./content.routes.js";
 import { registerEmbedRoutes } from "./embed.routes.js";
 import { registerFileRoutes } from "./files.routes.js";
 import { CORS_HEADERS } from "./helpers.js";
@@ -11,6 +12,7 @@ import { CORS_HEADERS } from "./helpers.js";
  */
 export function registerOpenApiRoutes(app: FastifyInstance) {
   registerFileRoutes(app);
+  registerContentRoutes(app);
   registerEmbedRoutes(app);
 
   // ---- 预检 ----

@@ -56,6 +56,211 @@
   margin-top: 8px;
 }
 
+.token-name,
+.token-prefix,
+.token-perm-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token-name {
+  font-weight: 600;
+}
+
+.token-prefix {
+  color: var(--color-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.token-perm-cell {
+  max-width: 0;
+}
+
+.token-perm-empty {
+  color: var(--color-text-tertiary);
+}
+
+.token-perm-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.token-perm-group header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.token-perm-group header .ant-checkbox-wrapper {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.token-perm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.token-perm-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.token-perm-item:hover,
+.token-perm-item.is-on {
+  border-color: rgba(0, 113, 227, 0.45);
+}
+
+.token-perm-item.is-on {
+  background: rgba(0, 113, 227, 0.06);
+}
+
+.token-perm-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.token-perm-label {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.token-perm-route {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.token-perm-route span:last-child {
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.token-perm-method {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.token-perm-method--get {
+  color: #1677ff;
+}
+
+.token-perm-method--post {
+  color: #389e0d;
+}
+
+.token-perm-method--put {
+  color: #d48806;
+}
+
+.token-perm-method--delete {
+  color: #cf1322;
+}
+
+@media (max-width: 640px) {
+  .token-perm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.token-actions-cell {
+  padding-inline: 8px !important;
+}
+
+.token-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  white-space: nowrap;
+}
+
+.token-actions .ant-btn-link {
+  padding-inline: 2px;
+}
+
+.token-page .token-table .ant-table,
+.token-page .token-table table {
+  width: 100% !important;
+}
+
+.token-page .token-table .ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+
+.token-page .token-table .ant-table-tbody > tr > td {
+  vertical-align: middle;
+}
+
+.token-page .ant-table-cell .ant-space {
+  white-space: nowrap;
+}
+
+.oauth-clients .oauth-client-table table {
+  width: 100% !important;
+}
+
+.oauth-clients .oauth-client-table .ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+
+.oauth-clients .oauth-client-table .ant-table-tbody > tr > td {
+  vertical-align: middle;
+}
+
+.oauth-app-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oauth-app-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oauth-scope-cell {
+  max-width: 0;
+}
+
+.oauth-scope-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oauth-scope-empty {
+  color: var(--color-text-tertiary);
+}
+
 .oauth-clients .ant-table-wrapper {
   flex: 1 1 auto;
   min-height: 0;
@@ -64,4 +269,18 @@
 
 .theme-deep-space-cyan .oauth-account {
   color: rgba(255, 255, 255, 0.65);
+}
+
+.theme-deep-space-cyan .token-perm-item {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.theme-deep-space-cyan .token-perm-item:hover,
+.theme-deep-space-cyan .token-perm-item.is-on {
+  border-color: rgba(0, 212, 170, 0.55);
+}
+
+.theme-deep-space-cyan .token-perm-item.is-on {
+  background: rgba(0, 212, 170, 0.12);
 }

@@ -42,6 +42,7 @@ function isApiRequest(url: string) {
 export async function buildServer() {
   const app = Fastify({
     logger: !isTest,
+    // JSON 与 tRPC 的请求体上限。PUT /api/files/content 使用不缓冲的 parser，不受此限制。
     bodyLimit: config.maxFileSizeMb * 1024 * 1024,
     // 嵌入预览令牌放在路径里，默认 100 字符上限不够
     maxParamLength: 512,

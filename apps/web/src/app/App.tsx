@@ -22,6 +22,9 @@ const ApiDocsPage = lazy(() =>
 const OAuthClientsPage = lazy(() =>
   import("@/pages/settings/OAuthClientsPage").then((m) => ({ default: m.OAuthClientsPage }))
 );
+const TokensPage = lazy(() =>
+  import("@/pages/tokens/TokensPage").then((m) => ({ default: m.TokensPage }))
+);
 const AuthorizePage = lazy(() =>
   import("@/pages/oauth/AuthorizePage").then((m) => ({ default: m.AuthorizePage }))
 );
@@ -105,6 +108,14 @@ export function App() {
                   element={
                     <Suspense fallback={<PageLoader />}>
                       <OAuthClientsPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/settings/tokens"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <TokensPage />
                     </Suspense>
                   }
                 />

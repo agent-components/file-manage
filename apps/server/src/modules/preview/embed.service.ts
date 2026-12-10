@@ -2,11 +2,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { config, isProduction } from "../../config/env.js";
 import { FileError } from "../../shared/errors.js";
 
-/** 预览令牌载荷：f=文件 id，u=所有者 id，exp=过期时间（毫秒） */
+/** 预览令牌载荷：f=文件 id，u=所有者 id。不过期。 */
 export type EmbedTokenPayload = {
   fileId: string;
   ownerId: string;
-  exp: number;
 };
 
 const DEV_FALLBACK_SECRET = "file-manage-local-preview-secret";
@@ -23,18 +22,16 @@ function sign(payload: string): string {
 
 /**
  * 签发单文件预览令牌。
- * 无状态：令牌只含文件/所有者/过期时间，服务端用 HMAC 校验，无需建表。
+ * 无状态、不过期：令牌只含文件与所有者，服务端用 HMAC 校验，无需建表。
+ * 同一文件反复签发得到同一链接。调用方必须已登录或持有 OAuth / 访问令牌；
+ * 打开链接本身不再校验登录态，以便放进 iframe。
  */
-export function createEmbedToken(fileId: string, ownerId: string, ttlMs = config.previewLinkTtlMs) {
-  const exp = Date.now() + ttlMs;
-  const payload = Buffer.from(JSON.stringify({ f: fileId, u: ownerId, exp })).toString("base64url");
-  return {
-    token: `${payload}.${sign(payload)}`,
-    expiresAt: new Date(exp),
-  };
+export function createEmbedToken(fileId: string, ownerId: string) {
+  const payload = Buffer.from(JSON.stringify({ f: fileId, u: ownerId })).toString("base64url");
+  return { token: `${payload}.${sign(payload)}` };
 }
 
-/** 校验令牌；签名不匹配或已过期时返回 null。 */
+/** 校验令牌；签名不匹配或载荷不符时返回 null。 */
 export function verifyEmbedToken(token: string): EmbedTokenPayload | null {
   const trimmed = token.trim();
   const dot = trimmed.lastIndexOf(".");
@@ -56,17 +53,9 @@ export function verifyEmbedToken(token: string): EmbedTokenPayload | null {
     const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
       f?: unknown;
       u?: unknown;
-      exp?: unknown;
     };
-    if (
-      typeof parsed.f !== "string" ||
-      typeof parsed.u !== "string" ||
-      typeof parsed.exp !== "number" ||
-      parsed.exp <= Date.now()
-    ) {
-      return null;
-    }
-    return { fileId: parsed.f, ownerId: parsed.u, exp: parsed.exp };
+    if (typeof parsed.f !== "string" || typeof parsed.u !== "string") return null;
+    return { fileId: parsed.f, ownerId: parsed.u };
   } catch {
     return null;
   }

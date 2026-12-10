@@ -14,11 +14,13 @@ import { replyWithStoredObject } from "./object-response.js";
 
 /**
  * 第三方嵌入预览：
- * - POST /api/files/:id/preview-link    登录用户为单个文件签发限时链接
+ * - POST /api/files/:id/preview-link    已授权调用方为单个文件签发永久链接
  * - GET  /api/embed/:token              公开元数据（名称、大小、预览类型）
  * - GET  /api/embed/:token/content      公开文件内容，可直接用于 iframe / img / video
  *
- * 令牌无状态、绑定文件与所有者，默认 7 天过期；无需第三方持有登录态。
+ * 签发需要登录会话、OAuth（files:write）或带 create_preview_link 的访问令牌。
+ * 令牌无状态、绑定文件与所有者，签发后不过期；打开时不需要再带授权。
+ * 文件删除或轮换 PREVIEW_LINK_SECRET 后链接失效。
  */
 export function registerEmbedRoutes(app: FastifyInstance) {
   app.post("/api/files/:id/preview-link", async (req, reply) => {
@@ -33,11 +35,8 @@ export function registerEmbedRoutes(app: FastifyInstance) {
       if (!row) return openApiError(reply, "文件不存在", 404);
       if (row.kind === "FOLDER") return openApiError(reply, "文件夹不支持嵌入预览", 400);
 
-      const { token, expiresAt } = createEmbedToken(row.id, user.id);
-      return reply
-        .headers(CORS_HEADERS)
-        .header("Cache-Control", "no-store")
-        .send({ token, expiresAt: expiresAt.toISOString() });
+      const { token } = createEmbedToken(row.id, user.id);
+      return reply.headers(CORS_HEADERS).header("Cache-Control", "no-store").send({ token });
     } catch (error) {
       return replyWithError(reply, error);
     }
@@ -46,7 +45,7 @@ export function registerEmbedRoutes(app: FastifyInstance) {
   app.get("/api/embed/:token", async (req, reply) => {
     const { token } = paramsOf<{ token: string }>(req);
     const payload = verifyEmbedToken(token);
-    if (!payload) return openApiError(reply, "预览链接无效或已过期", 401);
+    if (!payload) return openApiError(reply, "预览链接无效", 401);
 
     const row = await prisma.file.findFirst({
       where: { id: payload.fileId, ownerId: payload.ownerId, deletedAt: null },
@@ -61,7 +60,6 @@ export function registerEmbedRoutes(app: FastifyInstance) {
         size: Number(row.size),
         contentType: row.contentType,
         kind: getPreviewKind(row.name, row.contentType),
-        expiresAt: new Date(payload.exp).toISOString(),
       });
   });
 
@@ -69,7 +67,7 @@ export function registerEmbedRoutes(app: FastifyInstance) {
     const { token } = paramsOf<{ token: string }>(req);
     const { download } = queryOf(req);
     const payload = verifyEmbedToken(token);
-    if (!payload) return openApiError(reply, "预览链接无效或已过期", 401);
+    if (!payload) return openApiError(reply, "预览链接无效", 401);
 
     const row = await prisma.file.findFirst({
       where: { id: payload.fileId, ownerId: payload.ownerId, deletedAt: null },

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Readable } from "node:stream";
 import {
   CreateBucketCommand,
@@ -18,10 +19,10 @@ function requireEnv(name: string): string {
 }
 
 let client: S3Client | null = null;
+let uploadClient: S3Client | null = null;
 
-export function getS3Client() {
-  if (client) return client;
-  client = new S3Client({
+function s3Options(streaming: boolean) {
+  return {
     endpoint: requireEnv("MINIO_ENDPOINT"),
     region: process.env.MINIO_REGION || "us-east-1",
     credentials: {
@@ -29,8 +30,39 @@ export function getS3Client() {
       secretAccessKey: requireEnv("MINIO_SECRET_KEY"),
     },
     forcePathStyle: true,
-  });
+    // 流式 PutObject 若走默认校验，会被包成 aws-chunked，对象存储按 Content-Length 收不下来。
+    // 删除等小请求仍用默认校验，部分兼容实现要求 Content-MD5。
+    ...(streaming
+      ? {
+          requestChecksumCalculation: "WHEN_REQUIRED" as const,
+          responseChecksumValidation: "WHEN_REQUIRED" as const,
+        }
+      : {}),
+  };
+}
+
+export function getS3Client() {
+  if (client) return client;
+  client = new S3Client(s3Options(false));
+  // 兼容要求 Content-MD5 的对象存储。流式上传不走这个客户端，避免为了校验把正文读进内存。
+  client.middlewareStack.add(
+    (next) => async (args) => {
+      const request = args.request as { body?: unknown; headers?: Record<string, string> };
+      const body = request.body;
+      if (request.headers && (typeof body === "string" || Buffer.isBuffer(body))) {
+        request.headers["content-md5"] = createHash("md5").update(body).digest("base64");
+      }
+      return next(args);
+    },
+    { step: "finalizeRequest", name: "contentMd5ForCompatibleStores" }
+  );
   return client;
+}
+
+function getUploadClient() {
+  if (uploadClient) return uploadClient;
+  uploadClient = new S3Client(s3Options(true));
+  return uploadClient;
 }
 
 /**
@@ -117,6 +149,29 @@ export async function ensureBucket(ownerId: string): Promise<string> {
  */
 export function objectKey(ownerId: string, filePath: string) {
   return `${ownerId}/${filePath}`;
+}
+
+/**
+ * 把可读流按已知长度写入对象。调用方负责供流；这里不把内容读进内存。
+ * 桶必须事先存在：流只能读一次，写到一半不能像 Buffer 那样重试。
+ */
+export async function putObjectStream(
+  ownerId: string,
+  key: string,
+  body: Readable,
+  contentLength: number,
+  contentType?: string
+) {
+  const bucket = await ensureBucket(ownerId);
+  await getUploadClient().send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentLength: contentLength,
+      ContentType: contentType,
+    })
+  );
 }
 
 export async function putObject(

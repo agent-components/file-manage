@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/ApiToken.js'
 export type * from './models/File.js'
 export type * from './models/OauthClient.js'
 export type * from './models/OauthGrant.js'

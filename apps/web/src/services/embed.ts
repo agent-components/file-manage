@@ -2,10 +2,9 @@ import { getClientToken } from "@/services/trpc/token";
 
 export type PreviewLink = {
   token: string;
-  expiresAt: string;
 };
 
-/** 为单个文件签发限时嵌入预览链接。 */
+/** 为单个文件签发永久嵌入预览链接。调用方须已登录或持有授权令牌。 */
 export async function createPreviewLink(fileId: string): Promise<PreviewLink> {
   const token = getClientToken();
   const response = await fetch(`/api/files/${fileId}/preview-link`, {
@@ -19,7 +18,7 @@ export async function createPreviewLink(fileId: string): Promise<PreviewLink> {
   if (!response.ok || !body.token) {
     throw new Error(body.message || "生成预览链接失败");
   }
-  return { token: body.token, expiresAt: body.expiresAt ?? "" };
+  return { token: body.token };
 }
 
 /** 拼出可复制给第三方的 iframe 地址。 */

@@ -9,7 +9,6 @@ import {
   purgeFile,
   renameFile,
   restoreFile,
-  uploadFile,
 } from "../../modules/files/file.service.js";
 
 export const fileRouter = router({
@@ -25,27 +24,6 @@ export const fileRouter = router({
   createFolder: protectedProcedure
     .input(z.object({ path: z.string().optional(), name: z.string() }))
     .mutation(({ ctx, input }) => createFolder(ctx.user.id, input.path ?? "", input.name)),
-
-  /** 上传文件（base64） */
-  uploadBase64: protectedProcedure
-    .input(
-      z.object({
-        path: z.string().optional(),
-        filename: z.string(),
-        contentType: z.string().optional(),
-        base64: z.string(),
-      })
-    )
-    .mutation(({ ctx, input }) => {
-      const buffer = Buffer.from(input.base64, "base64");
-      return uploadFile(
-        ctx.user.id,
-        input.path ?? "",
-        input.filename,
-        buffer,
-        input.contentType
-      );
-    }),
 
   /** 重命名 */
   rename: protectedProcedure

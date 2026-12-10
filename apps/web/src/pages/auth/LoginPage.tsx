@@ -6,6 +6,7 @@ import { AppProvider, setupZhCNLocale } from "listpage-components";
 import { getClientToken, loginRequest } from "@/services";
 import { usePersistedProTheme } from "@/hooks";
 import { FileTypeGlyph, FilesLogo } from "@/components/ui";
+import { PRODUCT_NAME, PRODUCT_VERSION } from "@/domains/product";
 import "@/styles/listpage-components.css";
 
 setupZhCNLocale();
@@ -69,9 +70,9 @@ function LoginFormCard() {
       <header className="login-topbar">
         <div className="login-brand">
           <FilesLogo size={26} />
-          <span className="login-brand-text">文件管理</span>
+          <span className="login-brand-text">{PRODUCT_NAME}</span>
         </div>
-        <span className="login-topbar-note">私有部署 · 安全存储</span>
+        <span className="login-topbar-note">{PRODUCT_VERSION}</span>
       </header>
 
       <main className="login-main">
@@ -137,7 +138,9 @@ function LoginFormCard() {
         </section>
       </main>
 
-      <footer className="login-footer">File Manage · 文件管理</footer>
+      <footer className="login-footer">
+        {PRODUCT_NAME} · {PRODUCT_VERSION}
+      </footer>
     </div>
   );
 }

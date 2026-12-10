@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 import { Button, Popconfirm, Spin, message } from "antd";
-import { ArrowLeftOutlined, DeleteOutlined, UndoOutlined } from "@ant-design/icons";
+import { DeleteOutlined, UndoOutlined } from "@ant-design/icons";
 import { formatFileSize } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
 import { errorMessage } from "@/utils";
@@ -11,7 +10,6 @@ import "@/styles/file-ui.css";
 export function TrashPage() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [messageApi, contextHolder] = message.useMessage();
 
   const { data, isFetching } = useQuery(trpc.file.trash.queryOptions());
@@ -44,27 +42,16 @@ export function TrashPage() {
   return (
     <div className="file-page">
       {contextHolder}
-      <section className="file-hero page-head">
-        <span className="file-hero-art" aria-hidden>
-          <DeletedFileGlyph size={96} />
-        </span>
-
-        <div className="file-hero-copy">
-          <div className="file-hero-title-row">
+      <header className="drive-top">
+        <div className="drive-top-copy">
+          <div className="drive-top-title">
             <h1>回收站</h1>
-            <span className="file-hero-count">{list.length} 项</span>
+            <span className="drive-chip">{list.length} 项</span>
           </div>
-          <div className="file-hero-meta">已删除的文件可以在这里恢复，或彻底删除</div>
+          <p className="drive-top-desc">已删除的文件可以在这里恢复，或彻底删除</p>
         </div>
+      </header>
 
-        <div className="file-hero-actions">
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate("/files")}>
-            返回文件列表
-          </Button>
-        </div>
-      </section>
-
-      <div className="page-board">
       <div className={`file-canvas${list.length > 0 ? " file-canvas--list" : ""}`}>
         <Spin spinning={isFetching}>
           {list.length === 0 ? (
@@ -74,18 +61,9 @@ export function TrashPage() {
               </span>
               <div className="file-empty-title">回收站是空的</div>
               <div className="file-empty-desc">删除的文件会先放到这里，可随时恢复</div>
-              <div className="file-empty-actions">
-                <Button
-                  type="primary"
-                  icon={<ArrowLeftOutlined />}
-                  onClick={() => navigate("/files")}
-                >
-                  返回文件列表
-                </Button>
-              </div>
             </div>
           ) : (
-            <div className="file-list">
+            <div className="file-list file-list--surface">
               {list.map((item) => (
                 <div key={item.id} className="file-row">
                   <span className="file-row-icon">
@@ -121,7 +99,6 @@ export function TrashPage() {
             </div>
           )}
         </Spin>
-      </div>
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ import {
   Input,
   Modal,
   Segmented,
-  Space,
   Spin,
   Tooltip,
   message,
@@ -31,8 +30,8 @@ import {
 import dayjs from "dayjs";
 import { formatFileSize, type FileListItem } from "@file-manage/shared";
 import { useTRPC } from "@/services/trpc";
-import { createPreviewLink, previewEmbedUrl } from "@/services";
-import { canPreview, errorMessage, fileToBase64 } from "@/utils";
+import { createPreviewLink, previewEmbedUrl, uploadFileContent } from "@/services";
+import { canPreview, errorMessage } from "@/utils";
 import { FileTypeGlyph } from "@/components/ui";
 import { FilePreviewModal } from "@/components/files/FilePreviewModal";
 import "@/styles/file-ui.css";
@@ -40,7 +39,7 @@ import "@/styles/file-ui.css";
 type ViewMode = "grid" | "list";
 
 /** 根目录展示名 */
-const ROOT_LABEL = "我的文件";
+const ROOT_LABEL = "全部文件";
 
 type PendingUpload = { file: File; relativePath: string };
 
@@ -56,7 +55,7 @@ async function readEntry(entry: FileSystemEntry, prefix: string, out: PendingUpl
   if (!entry.isDirectory) return;
   const dirPrefix = prefix ? `${prefix}/${entry.name}` : entry.name;
   const reader = (entry as FileSystemDirectoryEntry).createReader();
-  for (;;) {
+  for (; ;) {
     const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
       reader.readEntries(resolve, reject);
     });
@@ -109,8 +108,6 @@ export function FilesPage() {
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: trpc.file.pathKey() });
   };
-
-  const uploadMutation = useMutation(trpc.file.uploadBase64.mutationOptions());
 
   const createFolderMutation = useMutation(
     trpc.file.createFolder.mutationOptions({
@@ -173,22 +170,6 @@ export function FilesPage() {
     folderInputRef.current?.setAttribute("directory", "");
   }, []);
 
-  // 侧栏「上传文件」：同页时直接唤起选择框
-  useEffect(() => {
-    const trigger = () => fileInputRef.current?.click();
-    window.addEventListener("file-manage:upload", trigger);
-    return () => window.removeEventListener("file-manage:upload", trigger);
-  }, []);
-
-  // 从其他页面带 upload=1 跳转过来时，挂载后自动唤起一次
-  useEffect(() => {
-    if (searchParams.get("upload") !== "1") return;
-    const next = new URLSearchParams(searchParams);
-    next.delete("upload");
-    setSearchParams(next, { replace: true });
-    fileInputRef.current?.click();
-  }, [searchParams, setSearchParams]);
-
   const enqueueUploads = (items: PendingUpload[]) => {
     if (items.length === 0) return;
     const stats = uploadStatsRef.current;
@@ -198,12 +179,10 @@ export function FilesPage() {
     for (const item of items) {
       uploadQueueRef.current = uploadQueueRef.current.then(async () => {
         try {
-          const base64 = await fileToBase64(item.file);
-          await uploadMutation.mutateAsync({
+          await uploadFileContent({
             path,
             filename: item.relativePath,
-            contentType: item.file.type,
-            base64,
+            file: item.file,
           });
           stats.done += 1;
         } catch (error) {
@@ -519,12 +498,8 @@ export function FilesPage() {
         </div>
       ) : null}
 
-      <section className="file-hero page-head">
-        <span className="file-hero-art" aria-hidden>
-          <FileTypeGlyph name="" kind="folder" size={104} />
-        </span>
-
-        <div className="file-hero-copy">
+      <header className="drive-top">
+        <div className="drive-top-copy">
           {path ? (
             <Breadcrumb
               className="file-path"
@@ -543,57 +518,17 @@ export function FilesPage() {
               }))}
             />
           ) : null}
-
-          <div className="file-hero-title-row">
-            <h1 title={crumbs[crumbs.length - 1]?.title}>{crumbs[crumbs.length - 1]?.title}</h1>
-            <span className="file-hero-count">{list.length} 项</span>
-          </div>
-          <div className="file-hero-meta">
-            {totalSize > 0 ? `共 ${formatFileSize(totalSize)} · ` : ""}
-            拖拽文件到页面即可上传
+          <div className="drive-top-title">
+            <h1>{crumbs[crumbs.length - 1]?.title}</h1>
+            <span className="drive-chip">
+              {searching
+                ? `找到 ${visibleList.length} 项`
+                : `${list.length} 项${totalSize > 0 ? ` · ${formatFileSize(totalSize)}` : ""}`}
+            </span>
           </div>
         </div>
 
-        <div className="file-hero-actions">
-          <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
-            新建文件夹
-          </Button>
-          <Space.Compact>
-            <Button
-              type="primary"
-              icon={<UploadOutlined />}
-              loading={uploading}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              上传文件
-            </Button>
-            <Dropdown
-              trigger={["click"]}
-              menu={{
-                items: [
-                  { key: "files", label: "选择文件（可多选）" },
-                  { key: "folder", label: "选择文件夹" },
-                ],
-                onClick: ({ key }) => {
-                  if (key === "files") fileInputRef.current?.click();
-                  else folderInputRef.current?.click();
-                },
-              }}
-            >
-              <Button
-                type="primary"
-                icon={<DownOutlined />}
-                aria-label="更多上传方式"
-                loading={uploading}
-              />
-            </Dropdown>
-          </Space.Compact>
-        </div>
-      </section>
-
-      <div className="page-board">
-      <div className="file-toolbar">
-        <div className="file-toolbar-left">
+        <div className="drive-top-actions">
           <Input
             className="file-search"
             allowClear
@@ -606,11 +541,6 @@ export function FilesPage() {
               setAnchorId(null);
             }}
           />
-          {searching ? (
-            <span className="file-toolbar-result">找到 {visibleList.length} 项</span>
-          ) : null}
-        </div>
-        <div className="file-toolbar-right">
           <Segmented
             value={view}
             onChange={(value) => setView(value as ViewMode)}
@@ -619,8 +549,28 @@ export function FilesPage() {
               { value: "list", icon: <UnorderedListOutlined /> },
             ]}
           />
+          <Button icon={<FolderAddOutlined />} onClick={onCreateFolder}>
+            新建文件夹
+          </Button>
+          <Dropdown
+            trigger={["click"]}
+            menu={{
+              items: [
+                { key: "files", label: "上传文件", icon: <UploadOutlined /> },
+                { key: "folder", label: "上传文件夹", icon: <FolderAddOutlined /> },
+              ],
+              onClick: ({ key }) => {
+                if (key === "files") fileInputRef.current?.click();
+                else folderInputRef.current?.click();
+              },
+            }}
+          >
+            <Button type="primary" icon={<UploadOutlined />} loading={uploading}>
+              上传 <DownOutlined />
+            </Button>
+          </Dropdown>
         </div>
-      </div>
+      </header>
 
       <input ref={fileInputRef} type="file" multiple hidden onChange={onInputChange} />
       <input ref={folderInputRef} type="file" multiple hidden onChange={onInputChange} />
@@ -830,7 +780,6 @@ export function FilesPage() {
             </div>
           )}
         </Spin>
-      </div>
       </div>
 
       {selectedCount > 0 ? (

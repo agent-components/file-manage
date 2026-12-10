@@ -46,6 +46,23 @@ model User {
   @@map("users")
 }
 
+/// 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI / MCP 操作。
+model ApiToken {
+  id          String    @id @default(cuid())
+  account     String
+  name        String
+  token       String    @unique
+  tokenHash   String    @unique
+  prefix      String
+  permissions String[]  @default([])
+  lastUsedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([account, name])
+  @@index([account, createdAt(sort: Desc)])
+  @@map("api_tokens")
+}
+
 model File {
   id          String   @id @default(cuid())
   ownerId     String

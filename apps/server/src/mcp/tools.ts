@@ -4,7 +4,6 @@ import type { AuthUser } from "@file-manage/shared";
 import type { OAuthScope } from "../modules/oauth/scopes.js";
 import { scopeForOperation } from "../modules/oauth/scopes.js";
 import { prisma } from "../infra/prisma.js";
-import { getObjectBuffer } from "../infra/storage.js";
 import {
   createFolder,
   listChildren,
@@ -12,15 +11,25 @@ import {
   moveToTrash,
   purgeFile,
   renameFile,
+  resolveUploadTarget,
   restoreFile,
-  toFileDetail,
-  uploadFile,
+  toFileListItem,
 } from "../modules/files/file.service.js";
 import {
+  TRANSFER_TOKEN_TTL_MINUTES,
+  createGetTransferToken,
+  createPutTransferToken,
+  transferContentUrl,
+} from "../modules/files/transfer-token.js";
+import { createEmbedToken } from "../modules/preview/embed.service.js";
+import {
+  beginUploadTool,
   createFolderTool,
+  createPreviewLinkTool,
   downloadFileTool,
   listFilesTool,
   listTrashTool,
+  mcpDownloadDescription,
   purgeFileTool,
   renameFileTool,
   restoreFileTool,
@@ -33,12 +42,11 @@ export type McpRequestContext = {
   user: AuthUser;
   /** 拼接下载绝对链接用，如 https://example.com */
   baseUrl: string;
-  /** null 表示登录会话，注册全部工具；OAuth 令牌只注册 scope 允许的工具。 */
+  /** null 表示非 OAuth；OAuth 令牌只注册 scope 允许的工具。 */
   scopes: readonly OAuthScope[] | null;
+  /** null 表示非 PAT；个人访问令牌只注册 permissions 允许的工具。 */
+  permissions: readonly string[] | null;
 };
-
-/** MCP 内联返回 base64 的体积上限，超过则只给需鉴权的下载 URL。 */
-const INLINE_BASE64_MAX_BYTES = 1_048_576;
 
 function textResult(data: unknown): CallToolResult {
   return {
@@ -61,11 +69,8 @@ function toolCatch(error: unknown): CallToolResult {
   throw error;
 }
 
-function stripBase64(raw: string): string {
-  const trimmed = raw.trim();
-  const comma = trimmed.indexOf(",");
-  if (trimmed.startsWith("data:") && comma >= 0) return trimmed.slice(comma + 1);
-  return trimmed;
+function shellSingleQuote(value: string): string {
+  return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
@@ -74,6 +79,7 @@ const MUTATING = { readOnlyHint: false, openWorldHint: false } as const;
 
 export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
   const allow = (name: string) => {
+    if (ctx.permissions) return ctx.permissions.includes(name);
     if (!ctx.scopes) return true;
     const scope = scopeForOperation(name);
     return scope !== null && ctx.scopes.includes(scope);
@@ -120,7 +126,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       downloadFileTool.name,
       {
         title: downloadFileTool.title,
-        description: downloadFileTool.description,
+        description: mcpDownloadDescription,
         inputSchema: downloadFileTool.params,
         annotations: READ_ONLY,
       },
@@ -131,25 +137,18 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
             return toolError("文件不存在");
           }
 
-          const detail = toFileDetail(row);
-          const url = `${ctx.baseUrl}/api/files/${row.id}/download`;
-
-          if (Number(row.size) > INLINE_BASE64_MAX_BYTES) {
-            return textResult({
-              ...detail,
-              url,
-              method: "GET",
-              note: "文件较大，未内联 base64；请用 Authorization: Bearer 访问 url 下载。",
-            });
-          }
-
-          const buffer = await getObjectBuffer(ctx.user.id, row.storageKey);
+          const { token, expiresAt } = createGetTransferToken({
+            ownerId: ctx.user.id,
+            fileId: row.id,
+          });
+          const url = transferContentUrl(ctx.baseUrl, token);
           return textResult({
-            ...detail,
+            ...toFileListItem(row),
             url,
             method: "GET",
-            base64: buffer.toString("base64"),
-            note: "已内联 base64；亦可带 Bearer 访问 url。",
+            expiresAt: expiresAt.toISOString(),
+            curl: `curl -fL -o LOCAL_FILE ${shellSingleQuote(url)}`,
+            note: `把 LOCAL_FILE 换成要保存到的本地路径。链接 ${TRANSFER_TOKEN_TTL_MINUTES} 分钟内有效。结果里没有文件内容。`,
           });
         } catch (error) {
           return toolCatch(error);
@@ -177,19 +176,32 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
 
   if (allow(uploadFileTool.name))
     server.registerTool(
-      uploadFileTool.name,
+      beginUploadTool.name,
       {
-        title: uploadFileTool.title,
-        description: uploadFileTool.description,
-        inputSchema: uploadFileTool.params,
+        title: beginUploadTool.title,
+        description: beginUploadTool.description,
+        inputSchema: beginUploadTool.params,
         annotations: MUTATING,
       },
-      async ({ path, filename, contentType, base64 }) => {
+      async ({ path, filename, contentType }) => {
         try {
-          const buffer = Buffer.from(stripBase64(base64), "base64");
-          return textResult(
-            await uploadFile(ctx.user.id, path ?? "", filename, buffer, contentType)
-          );
+          const parentPath = path ?? "";
+          resolveUploadTarget(parentPath, filename, contentType);
+          const { token, expiresAt } = createPutTransferToken({
+            ownerId: ctx.user.id,
+            parentPath,
+            filename,
+            contentType,
+          });
+          const url = transferContentUrl(ctx.baseUrl, token);
+          return textResult({
+            url,
+            method: "PUT",
+            headers: { "Content-Type": "application/octet-stream" },
+            expiresAt: expiresAt.toISOString(),
+            curl: `curl -f -X PUT -H "Content-Type: application/octet-stream" --data-binary @LOCAL_FILE ${shellSingleQuote(url)}`,
+            note: `把 LOCAL_FILE 换成本地文件的实际路径，路径含空格时写成 --data-binary @'路径'。链接 ${TRANSFER_TOKEN_TTL_MINUTES} 分钟内有效。不要把文件内容或 base64 发回对话；上传完成后再 list_files。`,
+          });
         } catch (error) {
           return toolCatch(error);
         }
@@ -244,6 +256,36 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       async ({ id }) => {
         try {
           return textResult(await restoreFile(ctx.user.id, id));
+        } catch (error) {
+          return toolCatch(error);
+        }
+      }
+    );
+
+  if (allow(createPreviewLinkTool.name))
+    server.registerTool(
+      createPreviewLinkTool.name,
+      {
+        title: createPreviewLinkTool.title,
+        description: createPreviewLinkTool.description,
+        inputSchema: createPreviewLinkTool.params,
+        annotations: READ_ONLY,
+      },
+      async ({ id }) => {
+        try {
+          const row = await prisma.file.findFirst({
+            where: { id, ownerId: ctx.user.id, deletedAt: null },
+          });
+          if (!row) return toolError("文件不存在");
+          if (row.kind === "FOLDER") return toolError("文件夹不支持嵌入预览");
+
+          const { token } = createEmbedToken(row.id, ctx.user.id);
+          const url = `${ctx.baseUrl}/embed/${encodeURIComponent(token)}`;
+          return textResult({
+            token,
+            url,
+            note: "链接不过期，可直接作为 iframe 的 src。同一文件反复签发得到同一地址。打开时不需要 Authorization。文件删除后失效。",
+          });
         } catch (error) {
           return toolCatch(error);
         }

@@ -2,6 +2,7 @@ import { router } from "./trpc.js";
 import { authRouter } from "./routers/auth.js";
 import { fileRouter } from "./routers/file.js";
 import { oauthClientRouter } from "./routers/oauth-client.js";
+import { tokenRouter } from "./routers/tokens.js";
 
 export { createContext } from "./trpc.js";
 
@@ -12,6 +13,7 @@ export const appRouter = router({
   auth: authRouter,
   file: fileRouter,
   oauthClients: oauthClientRouter,
+  tokens: tokenRouter,
 });
 
 export type AppRouter = typeof appRouter;

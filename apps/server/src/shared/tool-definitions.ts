@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRANSFER_TOKEN_TTL_MINUTES } from "../modules/files/transfer-token.js";
 
 /**
  * 工具元数据的唯一来源：名称、标题、说明、参数 schema 与 REST 映射。
@@ -29,10 +30,14 @@ export const listTrashTool = {
   rest: { method: "GET", path: "/api/files/trash" },
 } as const;
 
+/** MCP 下载只给临时地址，避免把文件内容塞进 JSON。OpenAPI 的 download_file 仍直接返回字节。 */
+export const mcpDownloadDescription =
+  "返回文件的临时下载地址，结果里不含文件内容。用返回的 curl 把文件保存到本地后再读取。";
+
 export const downloadFileTool = {
   name: "download_file",
   title: "下载文件",
-  description: "下载指定文件的二进制内容。",
+  description: "按流返回文件字节，支持单段 Range。响应体就是文件本身。",
   params: { id: fileIdParam },
   rest: { method: "GET", path: "/api/files/{id}/download" },
 } as const;
@@ -48,17 +53,32 @@ export const createFolderTool = {
   rest: { method: "POST", path: "/api/files/folders" },
 } as const;
 
-export const uploadFileTool = {
-  name: "upload_file",
-  title: "上传文件",
-  description: "上传文件到指定目录；同名时覆盖。",
+/**
+ * MCP 上传入口。不进入 OpenAPI 工具清单：字节走 PUT /api/files/content，而不是 JSON。
+ * 权限沿用 upload_file。
+ */
+export const beginUploadTool = {
+  name: "begin_upload",
+  title: "申请上传",
+  description: `为本地文件申请一次流式上传，同名时覆盖。只提交目录、文件名和可选 MIME，不要提交文件内容。结果里的 curl 以 application/octet-stream 把本地文件 PUT 到临时地址，并带上 Content-Length。链接 ${TRANSFER_TOKEN_TTL_MINUTES} 分钟内有效。上传完成前 list_files 看不到该文件。`,
   params: {
     path: pathParam,
     filename: z.string().describe("文件名，可带相对路径以自动建中间目录"),
     contentType: z.string().optional().describe("MIME 类型，可省略"),
-    base64: z.string().describe("文件内容的 base64，可带 data URL 前缀"),
   },
-  rest: { method: "POST", path: "/api/files" },
+} as const;
+
+export const uploadFileTool = {
+  name: "upload_file",
+  title: "上传文件",
+  description:
+    "把原始字节流上传到指定目录，同名时覆盖。HTTP Content-Type 使用 application/octet-stream，并带 Content-Length。目录、文件名和 MIME 放在查询参数里。",
+  params: {
+    path: pathParam,
+    filename: z.string().describe("文件名，可带相对路径以自动建中间目录"),
+    contentType: z.string().optional().describe("MIME 类型，可省略，服务端按扩展名推断"),
+  },
+  rest: { method: "PUT", path: "/api/files/content" },
 } as const;
 
 export const renameFileTool = {
@@ -96,6 +116,15 @@ export const purgeFileTool = {
   rest: { method: "DELETE", path: "/api/files/{id}" },
 } as const;
 
+export const createPreviewLinkTool = {
+  name: "create_preview_link",
+  title: "签发预览链接",
+  description:
+    "为单个文件签发永久嵌入预览链接。令牌可公开访问、不过期，拼成 /embed/{token} 后可放进 iframe。同一文件反复签发得到同一链接；删除文件后失效。打开链接不需要再带授权。",
+  params: { id: fileIdParam },
+  rest: { method: "POST", path: "/api/files/{id}/preview-link" },
+} as const;
+
 /** 全部工具，顺序即 OpenAPI / MCP 文档输出的顺序。 */
 export const TOOL_DEFINITIONS = [
   listFilesTool,
@@ -107,4 +136,5 @@ export const TOOL_DEFINITIONS = [
   trashFileTool,
   restoreFileTool,
   purgeFileTool,
+  createPreviewLinkTool,
 ] as const;

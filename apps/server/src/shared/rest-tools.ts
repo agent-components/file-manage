@@ -21,7 +21,7 @@ type ObjectJsonSchema = {
 };
 
 /** 由共享 zod 定义派生 JSON Schema；输入态保留 default，已选字段不进入 required。 */
-function toInputSchema(params: z.ZodRawShape): ObjectJsonSchema {
+export function toolInputSchema(params: z.ZodRawShape): ObjectJsonSchema {
   const schema = z.toJSONSchema(z.object(params), {
     target: "draft-7",
     io: "input",
@@ -39,7 +39,7 @@ export const REST_TOOLS: RestTool[] = TOOL_DEFINITIONS.flatMap((tool) =>
           description: tool.description,
           method: tool.rest.method,
           path: tool.rest.path,
-          inputSchema: toInputSchema(tool.params),
+          inputSchema: toolInputSchema(tool.params),
         },
       ]
     : []

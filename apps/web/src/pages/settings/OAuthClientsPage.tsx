@@ -7,10 +7,10 @@ import {
   Input,
   Modal,
   Popconfirm,
-  Space,
   Switch,
   Table,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from "antd";
@@ -174,33 +174,40 @@ export function OAuthClientsPage() {
 
   return (
     <div className="oauth-clients">
-      <div className="page-head">
-        <div>
-          <h1>OAuth 应用</h1>
-          <p>
+      <header className="drive-top">
+        <div className="drive-top-copy">
+          <div className="drive-top-title">
+            <h1>OAuth 应用</h1>
+          </div>
+          <p className="drive-top-desc">
             登记第三方应用的回调地址和授权范围。应用使用授权码 + PKCE 换取访问令牌，令牌前缀为
             fmo_。
           </p>
         </div>
-        <Button type="primary" onClick={openCreate} disabled={groups.length === 0 && loading}>
-          新建应用
-        </Button>
-      </div>
+        <div className="drive-top-actions">
+          <Button type="primary" onClick={openCreate} disabled={groups.length === 0 && loading}>
+            新建应用
+          </Button>
+        </div>
+      </header>
 
-      <div className="page-board">
+      <div className="drive-panel">
       <Table<ClientRow>
+        className="oauth-client-table"
         rowKey="id"
         loading={loading}
         dataSource={list}
+        tableLayout="fixed"
         pagination={false}
         locale={{ emptyText: "还没有应用" }}
         columns={[
           {
             title: "应用",
             dataIndex: "name",
+            width: 128,
             render: (_, row) => (
-              <div>
-                <div>{row.name}</div>
+              <div className="oauth-app-cell">
+                <span className="oauth-app-name">{row.name}</span>
                 <Typography.Text type="secondary" code>
                   {row.clientId}
                 </Typography.Text>
@@ -210,38 +217,42 @@ export function OAuthClientsPage() {
           {
             title: "回调地址",
             dataIndex: "redirectUris",
+            width: 148,
             ellipsis: true,
             render: (uris: string[]) => uris[0] ?? "—",
           },
           {
             title: "授权范围",
             dataIndex: "allowedScopes",
-            render: (scopes: string[]) => (
-              <Space size={4} wrap>
-                {scopes.map((scope) => (
-                  <Tag key={scope}>{scopeLabels.get(scope) ?? scope}</Tag>
-                ))}
-              </Space>
-            ),
+            onCell: () => ({ className: "oauth-scope-cell" }),
+            render: (scopes: string[]) => {
+              if (scopes.length === 0) return <span className="oauth-scope-empty">—</span>;
+              const text = scopes.map((scope) => scopeLabels.get(scope) ?? scope).join("、");
+              return (
+                <Tooltip title={text}>
+                  <span className="oauth-scope-text">{text}</span>
+                </Tooltip>
+              );
+            },
           },
           {
             title: "状态",
             dataIndex: "enabled",
-            width: 88,
+            width: 64,
             render: (enabled: boolean) =>
               enabled ? <Tag color="green">启用</Tag> : <Tag>停用</Tag>,
           },
           {
             title: "更新时间",
             dataIndex: "updatedAt",
-            width: 180,
+            width: 156,
             render: (value: string) => formatTime(value),
           },
           {
             title: "操作",
-            width: 140,
+            width: 104,
             render: (_, row) => (
-              <Space>
+              <div className="token-actions">
                 <Button type="link" onClick={() => openEdit(row)}>
                   编辑
                 </Button>
@@ -253,7 +264,7 @@ export function OAuthClientsPage() {
                     删除
                   </Button>
                 </Popconfirm>
-              </Space>
+              </div>
             ),
           },
         ]}

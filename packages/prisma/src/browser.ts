@@ -23,6 +23,11 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
+ * Model ApiToken
+ * 用户签发的访问令牌。明文可再次复制；permissions 是允许调用的 OpenAPI / MCP 操作。
+ */
+export type ApiToken = Prisma.ApiTokenModel
+/**
  * Model File
  * 
  */

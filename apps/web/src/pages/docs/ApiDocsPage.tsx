@@ -38,6 +38,7 @@ type OpenApiDocument = {
 
 type McpTool = {
   name: string;
+  title?: string;
   description: string;
   scope: string | null;
   inputSchema: JsonSchema;
@@ -78,16 +79,22 @@ export function ApiDocsPage() {
 
   return (
     <div className="docs-page">
-      <header className="page-head">
-        <div>
-          <h1>接口文档</h1>
-          <p>OpenAPI 与 MCP 使用同一套文件工具。认证可以是登录会话，也可以是 OAuth 访问令牌。</p>
+      <header className="drive-top">
+        <div className="drive-top-copy">
+          <div className="drive-top-title">
+            <h1>接口文档</h1>
+          </div>
+          <p className="drive-top-desc">
+            OpenAPI 直接收发文件字节。MCP 只签发临时上传和下载地址，文件内容不进工具参数。预览链接签发后不过期。
+          </p>
         </div>
-        <Button href="/api/llm.txt" target="_blank">
-          全文文档
-        </Button>
+        <div className="drive-top-actions">
+          <Button href="/api/llm.txt" target="_blank">
+            全文文档
+          </Button>
+        </div>
       </header>
-      <div className="page-board docs-board">
+      <div className="drive-panel docs-board">
         <div className="docs-board-bar">
           <Segmented<DocsLane>
             value={lane}
@@ -162,8 +169,6 @@ function OpenApiDocs() {
   }
   if (error || !active) return <Alert type="error" showIcon title={error || "没有可展示的接口"} />;
 
-  const bodySchema = Object.values(active.operation.requestBody?.content ?? {})[0]?.schema;
-
   return (
     <div className="docs-split">
       <nav className="docs-nav" aria-label="接口列表">
@@ -194,14 +199,9 @@ function OpenApiDocs() {
         <Typography.Title level={4} style={{ marginTop: 16 }}>
           {active.operation.summary}
         </Typography.Title>
-        <Typography.Paragraph>{active.operation.description}</Typography.Paragraph>
+        <Typography.Paragraph className="docs-copy">{active.operation.description}</Typography.Paragraph>
         <FieldTable title="参数" parameters={active.operation.parameters ?? []} />
-        {bodySchema ? (
-          <>
-            <Typography.Title level={5}>请求体</Typography.Title>
-            <SchemaTable schema={bodySchema} />
-          </>
-        ) : null}
+        <RequestBody content={active.operation.requestBody?.content} />
       </article>
     </div>
   );
@@ -239,6 +239,32 @@ function FieldTable({ title, parameters }: { title: string; parameters: Paramete
   );
 }
 
+function RequestBody({
+  content,
+}: {
+  content?: Record<string, { schema?: JsonSchema }>;
+}) {
+  const entry = Object.entries(content ?? {})[0];
+  if (!entry) return null;
+  const [mediaType, body] = entry;
+  const schema = body.schema;
+  return (
+    <>
+      <Typography.Title level={5}>请求体</Typography.Title>
+      <Typography.Paragraph>
+        <Typography.Text code>{mediaType}</Typography.Text>
+      </Typography.Paragraph>
+      {schema?.format === "binary" ? (
+        <Typography.Paragraph className="docs-copy">
+          原始字节，必须带 Content-Length。不是 JSON，也不是 base64。
+        </Typography.Paragraph>
+      ) : schema ? (
+        <SchemaTable schema={schema} />
+      ) : null}
+    </>
+  );
+}
+
 function SchemaTable({ schema }: { schema: JsonSchema }) {
   const properties = Object.entries(schema.properties ?? {});
   if (properties.length === 0) return null;
@@ -268,10 +294,13 @@ function SchemaTable({ schema }: { schema: JsonSchema }) {
   );
 }
 
+const MCP_OVERVIEW = "overview";
+
 function McpDocs() {
   const [doc, setDoc] = useState<McpDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [activeName, setActiveName] = useState(MCP_OVERVIEW);
 
   useEffect(() => {
     let cancelled = false;
@@ -293,6 +322,13 @@ function McpDocs() {
     };
   }, []);
 
+  const tools = doc?.tools ?? [];
+  const active = tools.find((tool) => tool.name === activeName);
+  const steps = (doc?.instructions ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
   if (loading) {
     return (
       <div className="docs-loading">
@@ -303,22 +339,75 @@ function McpDocs() {
   if (error || !doc) return <Alert type="error" showIcon title={error || "没有 MCP 文档"} />;
 
   return (
-    <div className="docs-mcp">
-      <Typography.Paragraph>
-        端点 <Typography.Text code>{doc.endpoint}</Typography.Text>
-      </Typography.Paragraph>
-      <Typography.Paragraph type="secondary">{doc.authentication}</Typography.Paragraph>
-      <Typography.Paragraph>{doc.instructions}</Typography.Paragraph>
-      {(doc.tools ?? []).map((tool) => (
-        <section key={tool.name} className="docs-tool">
-          <div className="docs-endpoint">
-            <Typography.Text strong>{tool.name}</Typography.Text>
-            {tool.scope ? <Tag>{tool.scope}</Tag> : null}
-          </div>
-          <Typography.Paragraph>{tool.description}</Typography.Paragraph>
-          <SchemaTable schema={tool.inputSchema} />
-        </section>
-      ))}
+    <div className="docs-split">
+      <nav className="docs-nav" aria-label="MCP 工具">
+        <button
+          type="button"
+          className={activeName === MCP_OVERVIEW ? "is-active" : undefined}
+          onClick={() => setActiveName(MCP_OVERVIEW)}
+        >
+          <span>接入说明</span>
+        </button>
+        {tools.map((tool) => (
+          <button
+            key={tool.name}
+            type="button"
+            className={tool.name === activeName ? "is-active" : undefined}
+            title={tool.name}
+            onClick={() => setActiveName(tool.name)}
+          >
+            <span>{tool.title || tool.name}</span>
+          </button>
+        ))}
+      </nav>
+      <article className="docs-detail">
+        {active ? (
+          <McpToolDetail tool={active} />
+        ) : (
+          <>
+            <div className="docs-endpoint">
+              <span className="docs-method docs-method--post">POST</span>
+              <code>{doc.endpoint}</code>
+            </div>
+            {doc.authentication ? <p className="docs-muted">{doc.authentication}</p> : null}
+            {steps.length > 0 ? (
+              <>
+                <Typography.Title level={5}>调用顺序</Typography.Title>
+                <ol className="docs-steps">
+                  {steps.map((step, index) => (
+                    <li key={step}>
+                      <span className="docs-step-index">{index + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : null}
+          </>
+        )}
+      </article>
     </div>
+  );
+}
+
+function McpToolDetail({ tool }: { tool: McpTool }) {
+  const fields = Object.keys(tool.inputSchema.properties ?? {});
+  return (
+    <>
+      <div className="docs-endpoint">
+        <code className="docs-tool-id">{tool.name}</code>
+        {tool.scope ? <Tag>{tool.scope}</Tag> : null}
+      </div>
+      <Typography.Title level={4} style={{ marginTop: 16 }}>
+        {tool.title || tool.name}
+      </Typography.Title>
+      <Typography.Paragraph className="docs-copy">{tool.description}</Typography.Paragraph>
+      <Typography.Title level={5}>参数</Typography.Title>
+      {fields.length > 0 ? (
+        <SchemaTable schema={tool.inputSchema} />
+      ) : (
+        <p className="docs-muted">这个工具没有参数。</p>
+      )}
+    </>
   );
 }

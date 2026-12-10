@@ -17,44 +17,38 @@ body {
  * .ant-modal-root、.ant-dropdown 在它里面。这个外层一旦被 height: 100% 拉高，
  * 关掉弹窗、body 滚动锁解除后，页面会被滚进这块空白，主区域只剩滚动条。
  */
-body
-  > div:not(
-    .ant-modal-root,
-    .ant-dropdown,
-    .ant-popover,
-    .ant-tooltip,
-    .ant-select-dropdown,
-    .ant-picker-dropdown,
-    .ant-cascader-dropdown,
-    .ant-tree-select-dropdown,
-    .ant-mentions-dropdown,
-    .ant-color-picker,
-    .ant-image-preview-root,
-    .ant-message,
-    .ant-notification,
-    .ant-drawer
-  ) {
+body > div:not(.ant-modal-root,
+  .ant-dropdown,
+  .ant-popover,
+  .ant-tooltip,
+  .ant-select-dropdown,
+  .ant-picker-dropdown,
+  .ant-cascader-dropdown,
+  .ant-tree-select-dropdown,
+  .ant-mentions-dropdown,
+  .ant-color-picker,
+  .ant-image-preview-root,
+  .ant-message,
+  .ant-notification,
+  .ant-drawer) {
   width: 100%;
   height: 100%;
 }
 
-body
-  > div:has(
-    > .ant-modal-root,
-    > .ant-dropdown,
-    > .ant-popover,
-    > .ant-tooltip,
-    > .ant-select-dropdown,
-    > .ant-picker-dropdown,
-    > .ant-cascader-dropdown,
-    > .ant-tree-select-dropdown,
-    > .ant-mentions-dropdown,
-    > .ant-color-picker,
-    > .ant-image-preview-root,
-    > .ant-message,
-    > .ant-notification,
-    > .ant-drawer
-  ) {
+body > div:has(> .ant-modal-root,
+  > .ant-dropdown,
+  > .ant-popover,
+  > .ant-tooltip,
+  > .ant-select-dropdown,
+  > .ant-picker-dropdown,
+  > .ant-cascader-dropdown,
+  > .ant-tree-select-dropdown,
+  > .ant-mentions-dropdown,
+  > .ant-color-picker,
+  > .ant-image-preview-root,
+  > .ant-message,
+  > .ant-notification,
+  > .ant-drawer) {
   width: 0;
   height: 0;
   overflow: visible;
@@ -338,10 +332,12 @@ body {
 }
 
 @keyframes login-float {
+
   0%,
   100% {
     translate: 0 0;
   }
+
   50% {
     translate: 0 -14px;
   }
@@ -715,75 +711,15 @@ body {
   }
 }
 
-/* ===== 页面骨架：顶栏 + 一块铺满的内容板 ===== */
-.page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-shrink: 0;
-  min-width: 0;
-}
-
-.page-head h1 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  color: rgba(0, 0, 0, 0.88);
-}
-
-.page-head p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: rgba(0, 0, 0, 0.45);
-}
-
-.page-board {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.docs-page,
-.oauth-clients {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-}
-
-.theme-deep-space-cyan .page-head h1 {
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.theme-deep-space-cyan .page-head p {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.theme-deep-space-cyan .page-board {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: #121a26;
-}
-
-/* ===== 应用壳 ===== */
-.shell {
+/* ===== 网盘壳：克制、扁平 ===== */
+.drive {
   display: flex;
   height: 100%;
   min-height: 0;
-  background: #f3f5f8;
+  background: #f5f5f5;
 }
 
-.shell-side {
+.drive-side {
   display: flex;
   flex-direction: column;
   flex: 0 0 220px;
@@ -791,130 +727,132 @@ body {
   min-height: 0;
   padding: 16px 12px 12px;
   background: #ffffff;
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid #ebebeb;
 }
 
-.shell-brand {
+.drive-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 8px 14px;
+  padding: 4px 8px 16px;
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: rgba(0, 0, 0, 0.88);
 }
 
-.shell-side .ant-btn-primary {
-  height: 36px;
-  border-radius: 8px;
+.drive-brand-version {
+  margin-left: auto;
+  font-size: 11px;
   font-weight: 500;
-  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+  color: rgba(0, 0, 0, 0.35);
 }
 
-.shell-nav {
+.drive-nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 16px;
-  min-height: 0;
-  overflow: auto;
+  margin-top: 4px;
 }
 
-.shell-nav a {
+.drive-nav-label {
+  margin: 16px 8px 6px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.drive-nav a,
+.drive-nav-btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
+  min-height: 36px;
   padding: 0 10px;
-  border-radius: 8px;
-  color: rgba(0, 0, 0, 0.72);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.75);
   font-size: 14px;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.shell-nav a:hover {
-  background: rgba(0, 0, 0, 0.04);
+.drive-nav a:hover,
+.drive-nav-btn:hover {
+  background: #f5f5f5;
   color: rgba(0, 0, 0, 0.88);
 }
 
-.shell-nav a.is-active {
-  background: #e8f2ff;
-  color: #0071e3;
-  font-weight: 600;
+.drive-nav a.is-active {
+  background: #e6f4ff;
+  color: #1677ff;
+  font-weight: 500;
 }
 
-.shell-nav-icon {
+.drive-nav--muted a,
+.drive-nav--muted .drive-nav-btn {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.drive-nav-icon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 16px;
-  font-size: 15px;
+  justify-content: center;
+  font-size: 14px;
 }
 
-.shell-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.shell-mcp,
-.shell-user {
+.drive-user {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
+  margin-top: auto;
+  padding: 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
-  color: rgba(0, 0, 0, 0.72);
-  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-.shell-mcp:hover,
-.shell-user:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: rgba(0, 0, 0, 0.88);
+.drive-user:hover {
+  background: #f5f5f5;
 }
 
-.shell-avatar {
+.drive-avatar {
   display: grid;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #e8f2ff;
-  color: #0071e3;
+  background: #1677ff;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 600;
 }
 
-.shell-user-name {
+.drive-user-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.75);
 }
 
-.shell-main {
+.drive-main {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 20px;
+  padding: 16px 20px 20px;
   overflow: hidden;
 }
 
-.shell-main > * {
+.drive-main > * {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -922,68 +860,123 @@ body {
   min-height: 0;
 }
 
-.theme-deep-space-cyan .shell {
-  background: #0b121c;
+.drive-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  margin-bottom: 12px;
 }
 
-.theme-deep-space-cyan .shell-side {
-  background: #0f1926;
-  border-right-color: rgba(255, 255, 255, 0.06);
+.drive-top-copy {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-.theme-deep-space-cyan .shell-brand,
-.theme-deep-space-cyan .shell-nav a,
-.theme-deep-space-cyan .shell-mcp,
-.theme-deep-space-cyan .shell-user {
-  color: rgba(255, 255, 255, 0.78);
+.drive-top-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
 }
 
-.theme-deep-space-cyan .shell-nav a:hover,
-.theme-deep-space-cyan .shell-mcp:hover,
-.theme-deep-space-cyan .shell-user:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.92);
+.drive-top-title h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(0, 0, 0, 0.88);
 }
 
-.theme-deep-space-cyan .shell-nav a.is-active {
-  background: rgba(0, 212, 170, 0.12);
-  color: #4de0c6;
+.drive-chip {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
 }
 
-.theme-deep-space-cyan .shell-foot {
-  border-top-color: rgba(255, 255, 255, 0.08);
+.drive-top-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.45);
 }
 
-.theme-deep-space-cyan .shell-avatar {
-  background: rgba(0, 212, 170, 0.14);
-  color: #4de0c6;
+.drive-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
 }
 
-@media (max-width: 760px) {
-  .shell-side {
+.drive-top-actions .file-search {
+  width: 220px;
+}
+
+.drive-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #ebebeb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.docs-page,
+.oauth-clients {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .drive-side {
     flex-basis: 64px;
     width: 64px;
     padding-inline: 8px;
   }
 
-  .shell-brand span,
-  .shell-nav a span:last-child,
-  .shell-mcp span,
-  .shell-user-name,
-  .shell-side .ant-btn-primary span:last-child {
-    display: none;
+  .drive-brand span,
+  .drive-nav-label,
+  .drive-nav a,
+  .drive-nav-btn,
+  .drive-user-name {
+    font-size: 0;
   }
 
-  .shell-brand,
-  .shell-nav a,
-  .shell-mcp,
-  .shell-user,
-  .shell-side .ant-btn-primary {
+  .drive-brand,
+  .drive-nav a,
+  .drive-nav-btn,
+  .drive-user {
     justify-content: center;
+  }
+
+  .drive-nav a,
+  .drive-nav-btn {
     padding-inline: 0;
   }
 
-  .shell-main {
+  .drive-brand span,
+  .drive-nav-label,
+  .drive-user-name {
+    display: none;
+  }
+
+  .drive-main {
     padding: 12px;
+  }
+
+  .drive-top {
+    align-items: stretch;
+    flex-direction: column;
   }
 }

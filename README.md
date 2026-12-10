@@ -52,17 +52,17 @@ pnpm dev               # 同时起 web(8080) + server(3002)
 
 ## 常用命令
 
-| 命令                                                | 说明                        |
-| --------------------------------------------------- | --------------------------- |
-| `pnpm dev`                                          | 并行启动 web 与 server      |
-| `pnpm dev:web` / `pnpm dev:server`                  | 单独启动                    |
-| `pnpm build`                                        | 全量构建                    |
+| 命令                                                | 说明                         |
+| --------------------------------------------------- | ---------------------------- |
+| `pnpm dev`                                          | 并行启动 web 与 server       |
+| `pnpm dev:web` / `pnpm dev:server`                  | 单独启动                     |
+| `pnpm build`                                        | 全量构建                     |
 | `pnpm build:dist`                                   | 组装生产 `dist/`（打镜像前） |
-| `pnpm typecheck`                                    | 全量类型检查                |
-| `pnpm test`                                         | 前端单测（vitest）          |
-| `pnpm format`                                       | prettier 格式化             |
-| `pnpm --filter @file-manage/server migrate:buckets` | 单桶 → 每用户一桶的数据迁移 |
-| `pnpm --filter @file-manage/server e2e:buckets`     | 分桶与隔离的端到端验证      |
+| `pnpm typecheck`                                    | 全量类型检查                 |
+| `pnpm test`                                         | 前端单测（vitest）           |
+| `pnpm format`                                       | prettier 格式化              |
+| `pnpm --filter @file-manage/server migrate:buckets` | 单桶 → 每用户一桶的数据迁移  |
+| `pnpm --filter @file-manage/server e2e:buckets`     | 分桶与隔离的端到端验证       |
 
 ## 对象存储：每用户一桶 / 共享桶
 
@@ -127,16 +127,16 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
   - 控制台页面：`/docs`
 - REST（需 Bearer，与 tools 的 `path` 一致，前缀沿用已有 `/api/files`）：
   - `GET /api/files`、`GET /api/files/trash`
-  - `POST /api/files`（上传 base64）、`POST /api/files/folders`
+  - `PUT /api/files/content`（流式上传原始字节）、`POST /api/files/folders`
   - `GET /api/files/:id/download`、`PUT /api/files/:id`
   - `POST /api/files/:id/trash`、`POST /api/files/:id/restore`、`DELETE /api/files/:id`
   - `POST /api/files/:id/preview-link`
-- 嵌入预览（公开，凭签名 token）：
+- 嵌入预览（签发需授权；打开凭永久签名 token，不过期）：
   - `GET /api/embed/:token`、`GET /api/embed/:token/content`
   - 前端页：`/embed/:token`
 - MCP：`POST /mcp`（Streamable HTTP，无状态，始终挂载）
 
-登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出、看回收站和下载；`files:write` 才能上传、改名、删除和签发预览链接。
+登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出、看回收站和下载；`files:write` 才能上传、改名、删除和签发预览链接。预览链接签发后不过期，打开 iframe 时不再校验 OAuth；删除文件或更换 `PREVIEW_LINK_SECRET` 会使链接失效。
 
 工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，OpenAPI 与 MCP 共用。
 
@@ -177,12 +177,12 @@ docker build -t file-manage .
 
 容器启动时会等待 Postgres 就绪并执行 `prisma db push`，再启动服务（默认端口 `3002`）。需要至少配置：
 
-| 变量 | 说明 |
-| --- | --- |
-| `DATABASE_URL` | Postgres 连接串（必填） |
+| 变量                               | 说明                     |
+| ---------------------------------- | ------------------------ |
+| `DATABASE_URL`                     | Postgres 连接串（必填）  |
 | `ADMIN_ACCOUNT` / `ADMIN_PASSWORD` | 可选；首次启动创建管理员 |
-| `MINIO_*` | 对象存储 |
-| `PREVIEW_LINK_SECRET` | 生产环境建议配置 |
+| `MINIO_*`                          | 对象存储                 |
+| `PREVIEW_LINK_SECRET`              | 生产环境建议配置         |
 
 示例：
 

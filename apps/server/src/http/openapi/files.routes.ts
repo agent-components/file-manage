@@ -8,7 +8,6 @@ import {
   purgeFile,
   renameFile,
   restoreFile,
-  uploadFile,
 } from "../../modules/files/file.service.js";
 import { FileError } from "../../shared/errors.js";
 import {
@@ -26,21 +25,13 @@ import { replyWithStoredObject } from "./object-response.js";
  * - GET    /api/files                 列出目录
  * - GET    /api/files/trash           列出回收站
  * - POST   /api/files/folders         新建目录
- * - POST   /api/files                 上传文件（JSON base64）
+ * - PUT    /api/files/content         流式上传（Bearer 或 MCP 临时链接，见 content.routes）
  * - GET    /api/files/:id/download    下载文件
  * - PUT    /api/files/:id             重命名
  * - POST   /api/files/:id/trash       移入回收站
  * - POST   /api/files/:id/restore     从回收站恢复
  * - DELETE /api/files/:id             彻底删除
  */
-
-/** 去掉 data URL 前缀后的纯 base64。 */
-function stripBase64(raw: string): string {
-  const trimmed = raw.trim();
-  const comma = trimmed.indexOf(",");
-  if (trimmed.startsWith("data:") && comma >= 0) return trimmed.slice(comma + 1);
-  return trimmed;
-}
 
 export function registerFileRoutes(app: FastifyInstance) {
   app.get("/api/files", async (req, reply) => {
@@ -78,33 +69,6 @@ export function registerFileRoutes(app: FastifyInstance) {
       const path = typeof body.path === "string" ? body.path : "";
       const created = await createFolder(user.id, path, body.name);
       return reply.code(201).headers(CORS_HEADERS).send(created);
-    } catch (error) {
-      return replyWithError(reply, error);
-    }
-  });
-
-  app.post("/api/files", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply, "upload_file");
-    if (!user) return reply;
-
-    try {
-      const body = (req.body ?? {}) as {
-        path?: unknown;
-        filename?: unknown;
-        contentType?: unknown;
-        base64?: unknown;
-      };
-      if (typeof body.filename !== "string" || !body.filename.trim()) {
-        throw new FileError("文件名不能为空");
-      }
-      if (typeof body.base64 !== "string" || !body.base64.trim()) {
-        throw new FileError("文件内容不能为空");
-      }
-      const path = typeof body.path === "string" ? body.path : "";
-      const contentType = typeof body.contentType === "string" ? body.contentType : undefined;
-      const buffer = Buffer.from(stripBase64(body.base64), "base64");
-      const result = await uploadFile(user.id, path, body.filename, buffer, contentType);
-      return reply.code(201).headers(CORS_HEADERS).send(result);
     } catch (error) {
       return replyWithError(reply, error);
     }

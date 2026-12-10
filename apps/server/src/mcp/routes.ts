@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { resolveBearerActor } from "../modules/oauth/actor.js";
 import { noteOAuthTokenUse } from "../modules/oauth/oauth.service.js";
+import { noteApiTokenUse } from "../modules/tokens/token.service.js";
 import { createMcpServer } from "./server.js";
 import { publicOrigin } from "../http/docs.routes.js";
 
@@ -34,12 +35,14 @@ export function registerMcpRoutes(app: FastifyInstance) {
         actor.error.wwwAuthenticate
       );
     }
-    if (actor.actor.scopes) noteOAuthTokenUse(actor.actor.token);
+    if (actor.actor.permissions) noteApiTokenUse(actor.actor.token);
+    else if (actor.actor.scopes) noteOAuthTokenUse(actor.actor.token);
 
     const server = createMcpServer({
       user: actor.actor.user,
       baseUrl: publicOrigin(req),
       scopes: actor.actor.scopes,
+      permissions: actor.actor.permissions,
     });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

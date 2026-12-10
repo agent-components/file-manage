@@ -3,6 +3,7 @@ import type { AuthUser } from "@file-manage/shared";
 import { resolveBearerActor, type ApiAuthFailure } from "../../modules/oauth/actor.js";
 import { noteOAuthTokenUse } from "../../modules/oauth/oauth.service.js";
 import { scopeForOperation } from "../../modules/oauth/scopes.js";
+import { noteApiTokenUse } from "../../modules/tokens/token.service.js";
 import { isAppError } from "../../shared/errors.js";
 
 /** REST / 嵌入预览接口对外开放 CORS。 */
@@ -27,7 +28,7 @@ function failAuth(reply: FastifyReply, error: ApiAuthFailure) {
 
 /**
  * 解析 OpenAPI 调用方。
- * 登录会话可用全部接口；OAuth 访问令牌必须带上该操作对应的 scope。
+ * 登录会话可用全部接口；OAuth 按 scope 校验；个人访问令牌按 permissions 校验。
  */
 export async function requireOpenApiUser(
   req: FastifyRequest,
@@ -39,6 +40,20 @@ export async function requireOpenApiUser(
   if (!result.ok) {
     failAuth(reply, result.error);
     return null;
+  }
+
+  if (result.actor.permissions) {
+    if (!result.actor.permissions.includes(operation)) {
+      failAuth(reply, {
+        status: 403,
+        message: "缺少操作权限",
+        code: "INSUFFICIENT_PERMISSION",
+        wwwAuthenticate: `Bearer error="insufficient_scope", scope="${operation}"`,
+      });
+      return null;
+    }
+    noteApiTokenUse(result.actor.token);
+    return result.actor.user;
   }
 
   if (result.actor.scopes) {
