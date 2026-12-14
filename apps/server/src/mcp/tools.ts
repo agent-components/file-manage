@@ -6,13 +6,10 @@ import { scopeForOperation } from "../modules/oauth/scopes.js";
 import { prisma } from "../infra/prisma.js";
 import {
   createFolder,
+  deleteFile,
   listChildren,
-  listTrash,
-  moveToTrash,
-  purgeFile,
   renameFile,
   resolveUploadTarget,
-  restoreFile,
   toFileListItem,
 } from "../modules/files/file.service.js";
 import {
@@ -27,13 +24,10 @@ import {
   createFolderTool,
   createPreviewLinkTool,
   downloadFileTool,
+  deleteFileTool,
   listFilesTool,
-  listTrashTool,
   mcpDownloadDescription,
-  purgeFileTool,
   renameFileTool,
-  restoreFileTool,
-  trashFileTool,
   uploadFileTool,
 } from "../shared/tool-definitions.js";
 import { isAppError } from "../shared/errors.js";
@@ -97,24 +91,6 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       async ({ path }) => {
         try {
           return textResult({ list: await listChildren(ctx.user.id, path ?? "") });
-        } catch (error) {
-          return toolCatch(error);
-        }
-      }
-    );
-
-  if (allow(listTrashTool.name))
-    server.registerTool(
-      listTrashTool.name,
-      {
-        title: listTrashTool.title,
-        description: listTrashTool.description,
-        inputSchema: listTrashTool.params,
-        annotations: READ_ONLY,
-      },
-      async () => {
-        try {
-          return textResult({ list: await listTrash(ctx.user.id) });
         } catch (error) {
           return toolCatch(error);
         }
@@ -226,42 +202,6 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       }
     );
 
-  if (allow(trashFileTool.name))
-    server.registerTool(
-      trashFileTool.name,
-      {
-        title: trashFileTool.title,
-        description: trashFileTool.description,
-        inputSchema: trashFileTool.params,
-        annotations: MUTATING,
-      },
-      async ({ id }) => {
-        try {
-          return textResult(await moveToTrash(ctx.user.id, id));
-        } catch (error) {
-          return toolCatch(error);
-        }
-      }
-    );
-
-  if (allow(restoreFileTool.name))
-    server.registerTool(
-      restoreFileTool.name,
-      {
-        title: restoreFileTool.title,
-        description: restoreFileTool.description,
-        inputSchema: restoreFileTool.params,
-        annotations: MUTATING,
-      },
-      async ({ id }) => {
-        try {
-          return textResult(await restoreFile(ctx.user.id, id));
-        } catch (error) {
-          return toolCatch(error);
-        }
-      }
-    );
-
   if (allow(createPreviewLinkTool.name))
     server.registerTool(
       createPreviewLinkTool.name,
@@ -292,18 +232,18 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       }
     );
 
-  if (allow(purgeFileTool.name))
+  if (allow(deleteFileTool.name))
     server.registerTool(
-      purgeFileTool.name,
+      deleteFileTool.name,
       {
-        title: purgeFileTool.title,
-        description: purgeFileTool.description,
-        inputSchema: purgeFileTool.params,
+        title: deleteFileTool.title,
+        description: deleteFileTool.description,
+        inputSchema: deleteFileTool.params,
         annotations: DESTRUCTIVE,
       },
       async ({ id }) => {
         try {
-          await purgeFile(ctx.user.id, id);
+          await deleteFile(ctx.user.id, id);
           return textResult({ ok: true });
         } catch (error) {
           return toolCatch(error);

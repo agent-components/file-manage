@@ -1,4 +1,4 @@
-// 文件管理：用户 + 文件（扁平存储，路径唯一）+ 回收站软删除
+// 文件管理：用户 + 文件（扁平存储，路径唯一）
 
 generator client {
   provider            = "prisma-client"
@@ -64,24 +64,24 @@ model ApiToken {
 }
 
 model File {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   ownerId     String
   /// 相对路径，形如 "docs/readme.md"，根目录为空串
   path        String
   name        String
   /// 父目录 id，根目录为 null
   parentId    String?
-  kind        FileKind @default(FILE)
+  kind        FileKind  @default(FILE)
   /// 文件大小（字节）；目录为 0
-  size        BigInt   @default(0)
+  size        BigInt    @default(0)
   contentType String?
   /// 对象存储 key，目录为 null
   storageKey  String?
   sha256      String?
-  /// 软删除：非空表示在回收站中
+  /// 历史软删除标记。列表只返回空值；删除接口会直接删行。
   deletedAt   DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 

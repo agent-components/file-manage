@@ -2,12 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { prisma } from "../../infra/prisma.js";
 import {
   createFolder,
+  deleteFile,
   listChildren,
-  listTrash,
-  moveToTrash,
-  purgeFile,
   renameFile,
-  restoreFile,
 } from "../../modules/files/file.service.js";
 import { FileError } from "../../shared/errors.js";
 import {
@@ -23,14 +20,11 @@ import { replyWithStoredObject } from "./object-response.js";
 /**
  * 文件的 REST 契约（与 tool-definitions 中的 rest.path 对齐）：
  * - GET    /api/files                 列出目录
- * - GET    /api/files/trash           列出回收站
  * - POST   /api/files/folders         新建目录
  * - PUT    /api/files/content         流式上传（Bearer 或 MCP 临时链接，见 content.routes）
  * - GET    /api/files/:id/download    下载文件
  * - PUT    /api/files/:id             重命名
- * - POST   /api/files/:id/trash       移入回收站
- * - POST   /api/files/:id/restore     从回收站恢复
- * - DELETE /api/files/:id             彻底删除
+ * - DELETE /api/files/:id             删除
  */
 
 export function registerFileRoutes(app: FastifyInstance) {
@@ -41,18 +35,6 @@ export function registerFileRoutes(app: FastifyInstance) {
     try {
       const { path: rawPath } = queryOf(req);
       const list = await listChildren(user.id, rawPath ?? "");
-      return reply.headers(CORS_HEADERS).send({ list });
-    } catch (error) {
-      return replyWithError(reply, error);
-    }
-  });
-
-  app.get("/api/files/trash", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply, "list_trash");
-    if (!user) return reply;
-
-    try {
-      const list = await listTrash(user.id);
       return reply.headers(CORS_HEADERS).send({ list });
     } catch (error) {
       return replyWithError(reply, error);
@@ -119,37 +101,13 @@ export function registerFileRoutes(app: FastifyInstance) {
     }
   });
 
-  app.post("/api/files/:id/trash", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply, "trash_file");
-    if (!user) return reply;
-
-    const { id } = paramsOf<{ id: string }>(req);
-    try {
-      return reply.headers(CORS_HEADERS).send(await moveToTrash(user.id, id));
-    } catch (error) {
-      return replyWithError(reply, error);
-    }
-  });
-
-  app.post("/api/files/:id/restore", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply, "restore_file");
-    if (!user) return reply;
-
-    const { id } = paramsOf<{ id: string }>(req);
-    try {
-      return reply.headers(CORS_HEADERS).send(await restoreFile(user.id, id));
-    } catch (error) {
-      return replyWithError(reply, error);
-    }
-  });
-
   app.delete("/api/files/:id", async (req, reply) => {
-    const user = await requireOpenApiUser(req, reply, "purge_file");
+    const user = await requireOpenApiUser(req, reply, "delete_file");
     if (!user) return reply;
 
     const { id } = paramsOf<{ id: string }>(req);
     try {
-      await purgeFile(user.id, id);
+      await deleteFile(user.id, id);
       return reply.headers(CORS_HEADERS).send({ ok: true });
     } catch (error) {
       return replyWithError(reply, error);

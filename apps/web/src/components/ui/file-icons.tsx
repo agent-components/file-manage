@@ -307,29 +307,3 @@ export function FileTypeGlyph({
   if (label.length > 4) label = label.slice(0, 4);
   return <DocumentIcon size={size} color={style.color} label={label} />;
 }
-
-/** 回收站里已删除文件的图标：红色垃圾桶。 */
-export function DeletedFileGlyph({ size = 40 }: { size?: IconSize }) {
-  const gid = useId().replace(/:/g, "");
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 80" fill="none" role="img">
-      <defs>
-        <linearGradient id={`dl${gid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#eceef1" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M6 2h30l20 20v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z"
-        fill={`url(#dl${gid})`}
-        stroke="#d3d6db"
-      />
-      <path d="M36 2l20 20H40a4 4 0 0 1-4-4V2Z" fill="#dfe3e8" stroke="#d3d6db" />
-      <g fill="#ff3b30">
-        <rect x="22" y="32" width="20" height="28" rx="3" />
-        <rect x="18" y="27" width="28" height="5" rx="2.5" />
-        <rect x="28" y="24" width="8" height="4" rx="2" />
-      </g>
-    </svg>
-  );
-}

@@ -68,14 +68,11 @@ function splitInput(path: string, schema: JsonSchema) {
 
 const summaries: Record<string, string> = {
   list_files: "列出目录",
-  list_trash: "列出回收站",
   download_file: "下载文件",
   create_folder: "新建目录",
   upload_file: "上传文件",
   rename_file: "重命名",
-  trash_file: "移入回收站",
-  restore_file: "从回收站恢复",
-  purge_file: "彻底删除",
+  delete_file: "删除文件",
 };
 
 /** 由工具清单生成 OpenAPI 3.1 文档，避免和 REST 路由各写一份。 */
@@ -108,13 +105,13 @@ export function openApiDocument(origin: string) {
               : {
                   "application/json": {
                     schema:
-                      tool.name === "list_files" || tool.name === "list_trash"
+                      tool.name === "list_files"
                         ? {
                             type: "object",
                             required: ["list"],
                             properties: { list: { type: "array", items: fileItemSchema } },
                           }
-                        : tool.name === "purge_file"
+                        : tool.name === "delete_file"
                           ? {
                               type: "object",
                               required: ["ok"],
@@ -169,7 +166,7 @@ export function openApiDocument(origin: string) {
         "把请求体原样写入对象存储，不把整个文件读进内存。同名时覆盖。网页上传走同一条接口。",
         "Content-Type 必须是 application/octet-stream，并且带 Content-Length。文件的 MIME 用查询参数 contentType，不写则按扩展名推断。不要用 JSON 或 base64。",
         "OpenAPI 调用带 Authorization: Bearer。filename 必填，path 省略表示根目录。",
-        "curl -f -X PUT -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/octet-stream\" --data-binary @LOCAL_FILE \"$ORIGIN/api/files/content?path=docs&filename=report.bin\"",
+        'curl -f -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" --data-binary @LOCAL_FILE "$ORIGIN/api/files/content?path=docs&filename=report.bin"',
         `带 token 时改走 MCP 临时链接，不需要 Bearer，路径和文件名以令牌为准。链接 ${TRANSFER_TOKEN_TTL_MINUTES} 分钟内有效。`,
       ].join("\n"),
       tags: ["files"],
@@ -296,7 +293,8 @@ export function openApiDocument(origin: string) {
                 properties: {
                   token: {
                     type: "string",
-                    description: "永久预览令牌。页面地址是 /embed/{token}，文件内容是 /api/embed/{token}/content",
+                    description:
+                      "永久预览令牌。页面地址是 /embed/{token}，文件内容是 /api/embed/{token}/content",
                   },
                 },
               },
@@ -353,7 +351,16 @@ export function openApiDocument(origin: string) {
                   contentType: { type: ["string", "null"] },
                   kind: {
                     type: ["string", "null"],
-                    enum: ["markdown", "text", "spreadsheet", "docx", "image", "pdf", "video", null],
+                    enum: [
+                      "markdown",
+                      "text",
+                      "spreadsheet",
+                      "docx",
+                      "image",
+                      "pdf",
+                      "video",
+                      null,
+                    ],
                   },
                 },
               },
@@ -421,14 +428,14 @@ export function openApiDocument(origin: string) {
       description: [
         "当前账号的文件接口。",
         "认证使用 Authorization: Bearer。登录会话可调用全部接口；OAuth 访问令牌（前缀 fmo_）受 scope 约束。",
-        "授权范围：files:read 覆盖列出、回收站和下载；files:write 覆盖上传、目录、重命名、删除和永久预览链接。",
+        "授权范围：files:read 覆盖列出和下载；files:write 覆盖上传、目录、重命名、删除和永久预览链接。",
         "上传不使用 JSON。OpenAPI 与网页都是 PUT /api/files/content，正文为原始字节，Content-Type 为 application/octet-stream，并带 Content-Length。",
         "下载 GET /api/files/{id}/download 的响应体是文件字节。MCP 的下载不走这个接口，而是 GET /api/files/content?token= 的临时链接。",
         "嵌入预览：POST /api/files/{id}/preview-link 签发后不过期。页面是 /embed/{token}，内容是 GET /api/embed/{token}/content，打开时不需要授权。",
       ].join("\n"),
     },
     servers: [{ url: origin }],
-    tags: [{ name: "files", description: "个人文件与回收站" }],
+    tags: [{ name: "files", description: "个人文件" }],
     components: {
       securitySchemes: {
         bearerAuth: {

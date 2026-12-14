@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { config, isProduction } from "../../config/env.js";
-import { FileError } from "../../shared/errors.js";
+import { linkSigningSecret } from "../preview/link-secret.js";
 
 /** 上传、下载临时链接的有效期。校验发生在传输开始前，传的过程中不会因为到期被掐断。 */
 export const TRANSFER_TOKEN_TTL_MS = 15 * 60 * 1000;
@@ -20,16 +19,8 @@ export type GetTransferClaims = {
   exp: number;
 };
 
-const DEV_FALLBACK_SECRET = "file-manage-local-preview-secret";
-
-function secret(): string {
-  if (config.previewLinkSecret) return config.previewLinkSecret;
-  if (!isProduction) return DEV_FALLBACK_SECRET;
-  throw new FileError("未配置 PREVIEW_LINK_SECRET，无法签发传输链接", 500);
-}
-
 function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
+  return createHmac("sha256", linkSigningSecret()).update(payload).digest("base64url");
 }
 
 function encode(body: object, ttlMs: number): { token: string; expiresAt: Date } {
@@ -96,7 +87,11 @@ export function createGetTransferToken(
 export function readPutTransferToken(token: string): PutTransferClaims | null {
   const parsed = readPayload(token);
   if (!parsed || parsed.k !== "put") return null;
-  if (typeof parsed.u !== "string" || typeof parsed.p !== "string" || typeof parsed.n !== "string") {
+  if (
+    typeof parsed.u !== "string" ||
+    typeof parsed.p !== "string" ||
+    typeof parsed.n !== "string"
+  ) {
     return null;
   }
   if (parsed.n.trim() === "") return null;

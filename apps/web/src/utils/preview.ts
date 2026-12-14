@@ -29,3 +29,14 @@ export async function fetchFileBlob(fileId: string): Promise<Blob> {
   }
   return response.blob();
 }
+
+/** 下载到本地。文件名由调用方指定。 */
+export async function downloadFile(fileId: string, name: string): Promise<void> {
+  const blob = await fetchFileBlob(fileId);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}

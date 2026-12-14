@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <clipPath id="clip0">
+      <path d="M19 0L341 0A19 19 0 0 1 360 19L360 19A19 19 0 0 1 341 38L19 38A19 19 0 0 1 0 19L0 19A19 19 0 0 1 19 0Z"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <path d="M8 0L114 0A8 8 0 0 1 122 8L122 30A8 8 0 0 1 114 38L8 38A8 8 0 0 1 0 30L0 8A8 8 0 0 1 8 0Z"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <path d="M6 0L26 0A6 6 0 0 1 32 6L32 20A6 6 0 0 1 26 26L6 26A6 6 0 0 1 0 20L0 6A6 6 0 0 1 6 0Z"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip6">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip7">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip8">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip9">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip10">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <clipPath id="clip11">
+      <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z"/>
+    </clipPath>
+    <filter id="fx12">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1F2329" flood-opacity="0.12"/>
+    </filter>
+    <clipPath id="clip13">
+      <path d="M12 0L348 0A12 12 0 0 1 360 12L360 142A12 12 0 0 1 348 154L12 154A12 12 0 0 1 0 142L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1440" height="900" fill="#F5F6F8"/>
+    <g>
+      <rect width="232" height="900" fill="#FFFFFF"/>
+      <g transform="translate(12, 20)">
+        <g>
+          <g transform="translate(8, 0)">
+            <rect width="30" height="30" rx="9" ry="9" fill="#3370FF"/>
+            <g transform="translate(6, 6)">
+              <path d="M13.13 14.25L6.75 14.25C4.05 14.25 1.79 12.2 1.53 9.51C1.27 6.81 3.09 4.37 5.74 3.85C8.4 3.33 11.01 4.91 11.78 7.5L13.13 7.5C14.99 7.5 16.5 9.01 16.5 10.88C16.5 12.74 14.99 14.25 13.13 14.25Z" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="translate(48, 2)">
+            <text font-family="Noto Sans SC" font-size="18" font-weight="600" fill="#1F2329" xml:space="preserve"><tspan x="0" y="20.85">网盘</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(0, 58)">
+          <g>
+            <rect width="208" height="40" rx="8" ry="8" fill="#E8F0FF"/>
+            <g transform="translate(12, 11)">
+              <path d="M15 15C15.83 15 16.5 14.33 16.5 13.5L16.5 6C16.5 5.17 15.83 4.5 15 4.5L9.07 4.5C8.57 4.5 8.09 4.25 7.81 3.82L7.2 2.92C6.92 2.5 6.45 2.25 5.95 2.25L3 2.25C2.17 2.25 1.5 2.92 1.5 3.75L1.5 13.5C1.5 14.33 2.17 15 3 15L15 15Z" fill="none" stroke="#3370FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(42, 10)">
+              <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#3370FF" xml:space="preserve"><tspan x="0" y="16.1">文件列表</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 44)">
+            <g transform="translate(12, 11)">
+              <path d="M7.5 8.25L7.5 12.75M10.5 8.25L10.5 12.75M14.25 4.5L14.25 15C14.25 15.83 13.58 16.5 12.75 16.5L5.25 16.5C4.42 16.5 3.75 15.83 3.75 15L3.75 4.5M2.25 4.5L15.75 4.5M6 4.5L6 3C6 2.17 6.67 1.5 7.5 1.5L10.5 1.5C11.33 1.5 12 2.17 12 3L12 4.5" fill="none" stroke="#646A73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(42, 10)">
+              <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">回收站</tspan></text>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(12, 801)">
+        <g>
+          <rect width="208" height="37" rx="8" ry="8" fill="#F5F6F8"/>
+          <g transform="translate(10, 11)">
+            <g>
+              <path d="M1.38 7.24C1.3 7.41 1.25 7.6 1.25 7.8L1.25 11.25C1.25 11.58 1.38 11.9 1.62 12.13C1.85 12.37 2.17 12.5 2.5 12.5L12.5 12.5C13.19 12.5 13.75 11.94 13.75 11.25L13.75 7.8C13.75 7.6 13.7 7.41 13.62 7.24L11.59 3.19C11.38 2.77 10.95 2.5 10.48 2.5L4.53 2.5C4.05 2.5 3.62 2.77 3.41 3.19L1.38 7.24Z" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.25 10L6.26 10M13.72 7.51L1.28 7.51M3.75 10L3.76 10" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="translate(33, 10)">
+            <text font-family="Noto Sans SC" font-size="12" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">存储空间</tspan></text>
+          </g>
+          <g transform="translate(128, 10)">
+            <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="13.73">已用 36.8 GB</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(0, 53)">
+          <g transform="translate(8, 0)">
+            <rect width="30" height="30" rx="15" ry="15" fill="#E8F0FF"/>
+            <g transform="translate(8, 5.5)">
+              <text font-family="Noto Sans SC" font-size="13" font-weight="600" fill="#3370FF" xml:space="preserve"><tspan x="0" y="15.17">林</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(48, 5)">
+            <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">林舟</tspan></text>
+          </g>
+          <g transform="translate(184, 7)">
+            <path d="M6.45 2.76C6.52 1.96 7.2 1.34 8 1.34C8.8 1.34 9.48 1.96 9.55 2.76C9.6 3.26 9.89 3.72 10.33 3.97C10.77 4.23 11.3 4.25 11.77 4.03C12.5 3.7 13.36 3.98 13.76 4.67C14.16 5.37 13.97 6.26 13.32 6.72C12.9 7.01 12.66 7.49 12.66 8C12.66 8.51 12.9 8.98 13.32 9.28C13.97 9.74 14.16 10.63 13.76 11.33C13.36 12.02 12.5 12.3 11.77 11.97C11.3 11.75 10.77 11.77 10.33 12.03C9.89 12.28 9.6 12.74 9.55 13.24C9.48 14.04 8.8 14.65 8 14.65C7.2 14.65 6.52 14.04 6.45 13.24C6.4 12.74 6.11 12.28 5.67 12.03C5.23 11.77 4.7 11.75 4.23 11.97C3.5 12.3 2.64 12.02 2.24 11.33C1.84 10.63 2.03 9.74 2.68 9.28C3.1 8.98 3.34 8.51 3.34 8C3.34 7.49 3.1 7.01 2.68 6.72C2.03 6.26 1.84 5.37 2.24 4.68C2.64 3.98 3.5 3.7 4.23 4.03C4.69 4.25 5.23 4.23 5.67 3.97C6.11 3.72 6.4 3.26 6.45 2.76Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 8C6 9.1 6.9 10 8 10C9.1 10 10 9.1 10 8C10 6.9 9.1 6 8 6C6.9 6 6 6.9 6 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(232, 0)">
+      <rect width="1208" height="900" fill="#F5F6F8"/>
+      <g>
+        <rect width="1208" height="72" fill="#F5F6F8"/>
+        <g transform="translate(32, 23)">
+          <g>
+            <text font-family="Noto Sans SC" font-size="18" font-weight="600" fill="#1F2329" xml:space="preserve"><tspan x="0" y="20.85">文件列表</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(542, 17)">
+          <g>
+            <rect width="360" height="38" rx="19" ry="19" fill="#FFFFFF"/>
+            <path d="M19 0L341 0A19 19 0 0 1 360 19L360 19A19 19 0 0 1 341 38L19 38A19 19 0 0 1 0 19L0 19A19 19 0 0 1 19 0Z" fill="none" stroke="#3370FF" stroke-width="3" clip-path="url(#clip0)"/>
+            <g transform="translate(14, 11)">
+              <path d="M14 14L11.11 11.11" fill="none" stroke="#3370FF" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 7.33C2 10.28 4.39 12.67 7.33 12.67C10.28 12.67 12.67 10.28 12.67 7.33C12.67 4.39 10.28 2 7.33 2C4.39 2 2 4.39 2 7.33Z" fill="none" stroke="#3370FF" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(38, 10)">
+              <rect width="1.5" height="18" fill="#3370FF"/>
+            </g>
+            <g transform="translate(47.5, 9)">
+              <text font-family="Noto Sans SC" font-size="14" fill="#8F959E" xml:space="preserve"><tspan x="0" y="16.1">搜索文件</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(372, 18.5)"/>
+          <g transform="translate(388, 0)">
+            <rect width="122" height="38" rx="8" ry="8" fill="#FFFFFF"/>
+            <path d="M8 0L114 0A8 8 0 0 1 122 8L122 30A8 8 0 0 1 114 38L8 38A8 8 0 0 1 0 30L0 8A8 8 0 0 1 8 0Z" fill="none" stroke="#DEE0E3" stroke-width="2" clip-path="url(#clip1)"/>
+            <g transform="translate(14, 11)">
+              <g>
+                <path d="M13.33 13.33C14.07 13.33 14.67 12.74 14.67 12L14.67 5.33C14.67 4.98 14.53 4.64 14.28 4.39C14.03 4.14 13.69 4 13.33 4L8.07 4C7.61 4 7.19 3.78 6.94 3.4L6.4 2.6C6.15 2.23 5.74 2 5.29 2L2.67 2C1.93 2 1.33 2.6 1.33 3.33L1.33 12C1.33 12.74 1.93 13.33 2.67 13.33L13.33 13.33Z" fill="none" stroke="#1F2329" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 6.67L8 10.67M6 8.67L10 8.67" fill="none" stroke="#1F2329" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+            <g transform="translate(38, 9)">
+              <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">新建文件夹</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(522, 0)">
+            <rect width="112" height="38" rx="8" ry="8" fill="#3370FF"/>
+            <g transform="translate(16, 11)">
+              <path d="M8 10L8 2L11.33 5.33M8 2L4.67 5.33M14 10L14 12.67C14 13.02 13.86 13.36 13.61 13.61C13.36 13.86 13.02 14 12.67 14L3.33 14C2.98 14 2.64 13.86 2.39 13.61C2.14 13.36 2 13.02 2 12.67L2 10" fill="none" stroke="#FFFFFF" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(40, 9)">
+              <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#FFFFFF" xml:space="preserve"><tspan x="0" y="16.1">上传</tspan></text>
+            </g>
+            <g transform="translate(76, 11)" opacity="0.32">
+              <rect width="1" height="16" fill="#FFFFFF"/>
+            </g>
+            <g transform="translate(85, 11.5)">
+              <path d="M3.75 5.63L7.5 9.38L11.25 5.63" fill="none" stroke="#FFFFFF" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0, 72)">
+        <rect width="1208" height="828" fill="#F5F6F8"/>
+        <g transform="translate(32, 4)">
+          <g transform="translate(0, 8.5)">
+            <g>
+              <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">共</tspan></text>
+            </g>
+            <g transform="translate(18, 1)">
+              <text font-family="Noto Sans SC" font-size="12" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">8</tspan></text>
+            </g>
+            <g transform="translate(29, 0)">
+              <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">项 · 3 个文件夹，5 个文件</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(1072, 2)">
+            <rect width="72" height="32" rx="8" ry="8" fill="#F2F3F5"/>
+            <g transform="translate(3, 3)">
+              <rect width="32" height="26" rx="6" ry="6" fill="#FFFFFF"/>
+              <path d="M6 0L26 0A6 6 0 0 1 32 6L32 20A6 6 0 0 1 26 26L6 26A6 6 0 0 1 0 20L0 6A6 6 0 0 1 6 0Z" fill="none" stroke="#E5E6EB" stroke-width="2" clip-path="url(#clip2)"/>
+              <g transform="translate(8.5, 5.5)">
+                <path d="M5 3.13L13.13 3.13M5 7.5L13.13 7.5M5 11.88L13.13 11.88M1.88 3.13L1.88 3.13M1.88 7.5L1.88 7.5M1.88 11.88L1.88 11.88" fill="none" stroke="#1F2329" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+            <g transform="translate(37, 3)">
+              <g transform="translate(8.5, 5.5)">
+                <path d="M2.5 1.88L5.63 1.88C5.97 1.88 6.25 2.15 6.25 2.5L6.25 5.63C6.25 5.97 5.97 6.25 5.63 6.25L2.5 6.25C2.15 6.25 1.88 5.97 1.88 5.63L1.88 2.5C1.88 2.15 2.15 1.88 2.5 1.88Z" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9.38 1.88L12.5 1.88C12.85 1.88 13.13 2.15 13.13 2.5L13.13 5.63C13.13 5.97 12.85 6.25 12.5 6.25L9.38 6.25C9.03 6.25 8.75 5.97 8.75 5.63L8.75 2.5C8.75 2.15 9.03 1.88 9.38 1.88Z" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9.38 8.75L12.5 8.75C12.85 8.75 13.13 9.03 13.13 9.38L13.13 12.5C13.13 12.85 12.85 13.13 12.5 13.13L9.38 13.13C9.03 13.13 8.75 12.85 8.75 12.5L8.75 9.38C8.75 9.03 9.03 8.75 9.38 8.75Z" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2.5 8.75L5.63 8.75C5.97 8.75 6.25 9.03 6.25 9.38L6.25 12.5C6.25 12.85 5.97 13.13 5.63 13.13L2.5 13.13C2.15 13.13 1.88 12.85 1.88 12.5L1.88 9.38C1.88 9.03 2.15 8.75 2.5 8.75Z" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(32, 52)">
+          <rect width="1144" height="496" rx="12" ry="12" fill="#FFFFFF"/>
+          <g>
+            <g transform="translate(16, 12)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip3)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 11.5)">
+              <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">名称</tspan></text>
+            </g>
+            <g transform="translate(732, 11.5)">
+              <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">大小</tspan></text>
+            </g>
+            <g transform="translate(882, 11.5)">
+              <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">修改时间</tspan></text>
+            </g>
+            <g transform="translate(1072, -30)"/>
+          </g>
+          <g transform="translate(0, 40)">
+            <rect width="1144" height="1" fill="#E5E6EB"/>
+          </g>
+          <g transform="translate(0, 41)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip4)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M2.33 7C2.33 5.45 3.11 4.67 4.67 4.67L10.5 4.67C11.28 4.67 11.94 5.02 12.48 5.72L14 7.58L23.33 7.58C24.89 7.58 25.67 8.36 25.67 9.92L25.67 11.67L2.33 11.67L2.33 7Z" fill="#2F63E6"/>
+                <g transform="translate(2.33, 8.75)">
+                  <rect width="23.33" height="14.58" rx="2.92" ry="2.92" fill="#4C8DFF"/>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">设计稿</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12 项</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">今天 11:02</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 97)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 98)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip5)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M2.33 7C2.33 5.45 3.11 4.67 4.67 4.67L10.5 4.67C11.28 4.67 11.94 5.02 12.48 5.72L14 7.58L23.33 7.58C24.89 7.58 25.67 8.36 25.67 9.92L25.67 11.67L2.33 11.67L2.33 7Z" fill="#2F63E6"/>
+                <g transform="translate(2.33, 8.75)">
+                  <rect width="23.33" height="14.58" rx="2.92" ry="2.92" fill="#4C8DFF"/>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">合同与发票</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">4 项</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">昨天 16:20</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 154)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 155)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip6)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M2.33 7C2.33 5.45 3.11 4.67 4.67 4.67L10.5 4.67C11.28 4.67 11.94 5.02 12.48 5.72L14 7.58L23.33 7.58C24.89 7.58 25.67 8.36 25.67 9.92L25.67 11.67L2.33 11.67L2.33 7Z" fill="#2F63E6"/>
+                <g transform="translate(2.33, 8.75)">
+                  <rect width="23.33" height="14.58" rx="2.92" ry="2.92" fill="#4C8DFF"/>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" font-weight="500" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">照片 2026</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">86 项</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12-04 09:18</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 211)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 212)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip7)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M6.42 2.33L16.92 2.33L22.75 8.17L22.75 23.33C22.75 24.89 21.97 25.67 20.42 25.67L6.42 25.67C4.86 25.67 4.08 24.89 4.08 23.33L4.08 4.67C4.08 3.11 4.86 2.33 6.42 2.33Z" fill="#F54A45"/>
+                <path d="M16.92 2.33L16.92 7C16.92 7.78 17.31 8.17 18.08 8.17L22.75 8.17L16.92 2.33Z" fill="#FF8A85"/>
+                <g transform="translate(4.08, 14.47)">
+                  <text font-family="Noto Sans SC" font-size="7" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="2.12" y="8.05">PDF</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">季度复盘.pdf</tspan></text>
+              </g>
+              <g transform="translate(134, 5)">
+                <rect width="30" height="18" rx="4" ry="4" fill="#F2F3F5"/>
+                <g transform="translate(5, 2)">
+                  <text font-family="Noto Sans SC" font-size="10" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="11.36">PDF</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">2.4 MB</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">今天 10:12</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 268)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 269)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip8)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M6.42 2.33L16.92 2.33L22.75 8.17L22.75 23.33C22.75 24.89 21.97 25.67 20.42 25.67L6.42 25.67C4.86 25.67 4.08 24.89 4.08 23.33L4.08 4.67C4.08 3.11 4.86 2.33 6.42 2.33Z" fill="#3370FF"/>
+                <path d="M16.92 2.33L16.92 7C16.92 7.78 17.31 8.17 18.08 8.17L22.75 8.17L16.92 2.33Z" fill="#7AA2FF"/>
+                <g transform="translate(4.08, 14.47)">
+                  <text font-family="Noto Sans SC" font-size="7" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="1.51" y="8.05">DOC</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">交互说明.docx</tspan></text>
+              </g>
+              <g transform="translate(144, 5)">
+                <rect width="37" height="18" rx="4" ry="4" fill="#F2F3F5"/>
+                <g transform="translate(5, 2)">
+                  <text font-family="Noto Sans SC" font-size="10" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="11.36">DOCX</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">860 KB</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">昨天 18:40</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 325)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 326)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip9)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M6.42 2.33L16.92 2.33L22.75 8.17L22.75 23.33C22.75 24.89 21.97 25.67 20.42 25.67L6.42 25.67C4.86 25.67 4.08 24.89 4.08 23.33L4.08 4.67C4.08 3.11 4.86 2.33 6.42 2.33Z" fill="#3A5BD9"/>
+                <path d="M16.92 2.33L16.92 7C16.92 7.78 17.31 8.17 18.08 8.17L22.75 8.17L16.92 2.33Z" fill="#7C93EA"/>
+                <g transform="translate(4.08, 14.47)">
+                  <text font-family="Noto Sans SC" font-size="7" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="2.04" y="8.05">PSD</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">封面.psd</tspan></text>
+              </g>
+              <g transform="translate(108, 5)">
+                <rect width="30" height="18" rx="4" ry="4" fill="#F2F3F5"/>
+                <g transform="translate(5, 2)">
+                  <text font-family="Noto Sans SC" font-size="10" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="11.36">PSD</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">48.1 MB</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12-05 09:21</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 382)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 383)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip10)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M6.42 2.33L16.92 2.33L22.75 8.17L22.75 23.33C22.75 24.89 21.97 25.67 20.42 25.67L6.42 25.67C4.86 25.67 4.08 24.89 4.08 23.33L4.08 4.67C4.08 3.11 4.86 2.33 6.42 2.33Z" fill="#F5A623"/>
+                <path d="M16.92 2.33L16.92 7C16.92 7.78 17.31 8.17 18.08 8.17L22.75 8.17L16.92 2.33Z" fill="#FFCB70"/>
+                <g transform="translate(4.08, 14.47)">
+                  <text font-family="Noto Sans SC" font-size="7" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="1.71" y="8.05">M4A</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">会议录音.m4a</tspan></text>
+              </g>
+              <g transform="translate(141, 5)">
+                <rect width="31" height="18" rx="4" ry="4" fill="#F2F3F5"/>
+                <g transform="translate(5, 2)">
+                  <text font-family="Noto Sans SC" font-size="10" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="11.36">M4A</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12.6 MB</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12-03 16:08</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 439)">
+            <rect width="1144" height="1" fill="#F0F1F3"/>
+          </g>
+          <g transform="translate(0, 440)">
+            <g transform="translate(16, 20)">
+              <g>
+                <rect width="16" height="16" rx="4" ry="4" fill="#FFFFFF"/>
+                <path d="M4 0L12 0A4 4 0 0 1 16 4L16 12A4 4 0 0 1 12 16L4 16A4 4 0 0 1 0 12L0 4A4 4 0 0 1 4 0Z" fill="none" stroke="#C9CDD4" stroke-width="3" clip-path="url(#clip11)"/>
+              </g>
+            </g>
+            <g transform="translate(60, 14)">
+              <g>
+                <path d="M6.42 2.33L16.92 2.33L22.75 8.17L22.75 23.33C22.75 24.89 21.97 25.67 20.42 25.67L6.42 25.67C4.86 25.67 4.08 24.89 4.08 23.33L4.08 4.67C4.08 3.11 4.86 2.33 6.42 2.33Z" fill="#5B6B82"/>
+                <path d="M16.92 2.33L16.92 7C16.92 7.78 17.31 8.17 18.08 8.17L22.75 8.17L16.92 2.33Z" fill="#93A1B5"/>
+                <g transform="translate(4.08, 14.47)">
+                  <text font-family="Noto Sans SC" font-size="7" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="3.37" y="8.05">ZIP</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(40, 4)">
+                <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">字体包.zip</tspan></text>
+              </g>
+              <g transform="translate(118, 5)">
+                <rect width="26" height="18" rx="4" ry="4" fill="#F2F3F5"/>
+                <g transform="translate(5, 2)">
+                  <text font-family="Noto Sans SC" font-size="10" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="11.36">ZIP</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(732, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">6.2 MB</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(882, 18.5)">
+              <g>
+                <text font-family="Noto Sans SC" font-size="13" fill="#646A73" xml:space="preserve"><tspan x="0" y="15.17">12-01 14:33</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(1072, 13)">
+              <g transform="translate(26, 0)">
+                <g transform="translate(7, 7)">
+                  <path d="M7.33 8C7.33 8.24 7.46 8.46 7.67 8.58C7.87 8.7 8.13 8.7 8.33 8.58C8.54 8.46 8.67 8.24 8.67 8C8.67 7.76 8.54 7.54 8.33 7.42C8.13 7.3 7.87 7.3 7.67 7.42C7.46 7.54 7.33 7.76 7.33 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 8C12 8.24 12.13 8.46 12.33 8.58C12.54 8.7 12.79 8.7 13 8.58C13.21 8.46 13.33 8.24 13.33 8C13.33 7.76 13.21 7.54 13 7.42C12.79 7.3 12.54 7.3 12.33 7.42C12.13 7.54 12 7.76 12 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2.67 8C2.67 8.37 2.97 8.67 3.33 8.67C3.7 8.67 4 8.37 4 8C4 7.63 3.7 7.33 3.33 7.33C2.97 7.33 2.67 7.63 2.67 8Z" fill="none" stroke="#646A73" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(774, 61)" filter="url(#fx12)">
+      <rect width="360" height="154" rx="12" ry="12" fill="#FFFFFF"/>
+      <path d="M12 0L348 0A12 12 0 0 1 360 12L360 142A12 12 0 0 1 348 154L12 154A12 12 0 0 1 0 142L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#F0F1F3" stroke-width="2" clip-path="url(#clip13)"/>
+      <g transform="translate(6, 6)">
+        <g transform="translate(12, 5.5)">
+          <text font-family="Noto Sans SC" font-size="12" font-weight="500" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">最近搜索</tspan></text>
+        </g>
+        <g transform="translate(311, 5.5)">
+          <text font-family="Noto Sans SC" font-size="12" fill="#646A73" xml:space="preserve"><tspan x="0" y="13.73">清空</tspan></text>
+        </g>
+      </g>
+      <g transform="translate(6, 36)">
+        <g transform="translate(12, 10.5)">
+          <path d="M1.88 7.5C1.88 10.61 4.39 13.13 7.5 13.13C10.61 13.13 13.13 10.61 13.13 7.5C13.13 4.39 10.61 1.88 7.5 1.88C5.93 1.88 4.42 2.49 3.29 3.59L1.88 5" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1.88 1.88L1.88 5L5 5M7.5 4.38L7.5 7.5L10 8.75" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(37, 8)">
+          <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">发票</tspan></text>
+        </g>
+      </g>
+      <g transform="translate(6, 74)">
+        <g transform="translate(12, 10.5)">
+          <path d="M1.88 7.5C1.88 10.61 4.39 13.13 7.5 13.13C10.61 13.13 13.13 10.61 13.13 7.5C13.13 4.39 10.61 1.88 7.5 1.88C5.93 1.88 4.42 2.49 3.29 3.59L1.88 5" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1.88 1.88L1.88 5L5 5M7.5 4.38L7.5 7.5L10 8.75" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(37, 8)">
+          <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">合同扫描</tspan></text>
+        </g>
+      </g>
+      <g transform="translate(6, 112)">
+        <g transform="translate(12, 10.5)">
+          <path d="M1.88 7.5C1.88 10.61 4.39 13.13 7.5 13.13C10.61 13.13 13.13 10.61 13.13 7.5C13.13 4.39 10.61 1.88 7.5 1.88C5.93 1.88 4.42 2.49 3.29 3.59L1.88 5" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1.88 1.88L1.88 5L5 5M7.5 4.38L7.5 7.5L10 8.75" fill="none" stroke="#646A73" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(37, 8)">
+          <text font-family="Noto Sans SC" font-size="14" fill="#1F2329" xml:space="preserve"><tspan x="0" y="16.1">封面</tspan></text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

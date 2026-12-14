@@ -52,7 +52,13 @@ export function toFileDetail(row: FileRow): FileDetail {
   };
 }
 
-/** 列出某个目录下的直接子项（不含回收站）。 */
+function parentPathOf(path: string): string {
+  const separator = path.lastIndexOf("/");
+  // 根目录下的文件没有 "/"。lastIndexOf 为 -1 时不能用 slice(0, -1)。
+  return separator < 0 ? "" : path.slice(0, separator);
+}
+
+/** 列出某个目录下的直接子项。文件夹附带直接子项数量。 */
 export async function listChildren(ownerId: string, parentPath: string): Promise<FileListItem[]> {
   const prefix = normalizePath(parentPath);
   const rows = await prisma.file.findMany({
@@ -64,25 +70,28 @@ export async function listChildren(ownerId: string, parentPath: string): Promise
     orderBy: [{ kind: "desc" }, { name: "asc" }],
   });
 
-  // 只保留直接子级：prefix + "/" + name === path
+  const childCounts = new Map<string, number>();
+  for (const row of rows) {
+    const parent = parentPathOf(row.path);
+    childCounts.set(parent, (childCounts.get(parent) ?? 0) + 1);
+  }
+
   return rows
-    .filter((row) => {
-      const separator = row.path.lastIndexOf("/");
-      // 根目录下的文件没有 "/"，其父路径为空串。
-      // 注意 lastIndexOf 返回 -1 时 slice(0, -1) 会砍掉最后一个字符，必须特判。
-      const parent = separator < 0 ? "" : row.path.slice(0, separator);
-      return parent === prefix;
-    })
-    .map(toFileListItem);
+    .filter((row) => parentPathOf(row.path) === prefix)
+    .map((row) => {
+      const item = toFileListItem(row);
+      if (row.kind === "FOLDER") item.itemCount = childCounts.get(row.path) ?? 0;
+      return item;
+    });
 }
 
-/** 列出回收站中的文件。 */
-export async function listTrash(ownerId: string): Promise<FileListItem[]> {
-  const rows = await prisma.file.findMany({
-    where: { ownerId, deletedAt: { not: null } },
-    orderBy: { deletedAt: "desc" },
+/** 当前用户未删除文件占用的字节数。 */
+export async function storageUsage(ownerId: string): Promise<{ bytes: number }> {
+  const aggregate = await prisma.file.aggregate({
+    where: { ownerId, deletedAt: null, kind: "FILE" },
+    _sum: { size: true },
   });
-  return rows.map(toFileListItem);
+  return { bytes: Number(aggregate._sum.size ?? 0) };
 }
 
 /** 创建目录。 */
@@ -145,7 +154,7 @@ async function ensureFolders(ownerId: string, dirPath: string): Promise<void> {
     if (existing.kind !== "FOLDER") {
       throw new FileError(`路径冲突：${acc} 已存在同名文件`);
     }
-    // 目录在回收站里时顺带恢复，避免文件被放进看不见的目录。
+    // 历史软删除记录重新上传时清掉标记，避免目录看不见。
     if (existing.deletedAt) {
       await prisma.file.update({
         where: { id: existing.id },
@@ -349,44 +358,8 @@ export async function renameFile(
   return toFileListItem(updated);
 }
 
-/** 移入回收站（软删除）。 */
-export async function moveToTrash(ownerId: string, id: string): Promise<FileListItem> {
-  const row = await prisma.file.findFirst({ where: { id, ownerId } });
-  if (!row) throw new FileError("文件不存在", 404);
-
-  const updated = await prisma.file.update({
-    where: { id: row.id },
-    data: { deletedAt: new Date(), updatedAt: new Date() },
-  });
-  return toFileListItem(updated);
-}
-
-/** 批量移入回收站。 */
-export async function moveManyToTrash(ownerId: string, ids: string[]): Promise<{ count: number }> {
-  const uniqueIds = [...new Set(ids.filter(Boolean))];
-  if (uniqueIds.length === 0) return { count: 0 };
-
-  const result = await prisma.file.updateMany({
-    where: { ownerId, id: { in: uniqueIds }, deletedAt: null },
-    data: { deletedAt: new Date(), updatedAt: new Date() },
-  });
-  return { count: result.count };
-}
-
-/** 从回收站恢复。 */
-export async function restoreFile(ownerId: string, id: string): Promise<FileListItem> {
-  const row = await prisma.file.findFirst({ where: { id, ownerId } });
-  if (!row) throw new FileError("文件不存在", 404);
-
-  const updated = await prisma.file.update({
-    where: { id: row.id },
-    data: { deletedAt: null, updatedAt: new Date() },
-  });
-  return toFileListItem(updated);
-}
-
-/** 彻底删除：同时清理对象存储。 */
-export async function purgeFile(ownerId: string, id: string): Promise<void> {
+/** 删除文件或目录，并清理对象存储。 */
+export async function deleteFile(ownerId: string, id: string): Promise<void> {
   const row = await prisma.file.findFirst({ where: { id, ownerId } });
   if (!row) throw new FileError("文件不存在", 404);
 
@@ -396,4 +369,25 @@ export async function purgeFile(ownerId: string, id: string): Promise<void> {
       console.error("删除对象存储失败", error);
     });
   }
+}
+
+/** 批量删除。 */
+export async function deleteManyFiles(ownerId: string, ids: string[]): Promise<{ count: number }> {
+  const uniqueIds = [...new Set(ids.filter(Boolean))];
+  if (uniqueIds.length === 0) return { count: 0 };
+
+  const rows = await prisma.file.findMany({
+    where: { ownerId, id: { in: uniqueIds } },
+    select: { id: true, storageKey: true },
+  });
+  if (rows.length === 0) return { count: 0 };
+
+  await prisma.file.deleteMany({ where: { ownerId, id: { in: rows.map((row) => row.id) } } });
+  const keys = rows.flatMap((row) => (row.storageKey ? [row.storageKey] : []));
+  if (keys.length > 0) {
+    await deleteObjects(ownerId, keys).catch((error) => {
+      console.error("删除对象存储失败", error);
+    });
+  }
+  return { count: rows.length };
 }

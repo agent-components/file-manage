@@ -34,6 +34,8 @@ export type FileListItem = {
   storageKey: string | null;
   createdAt: string;
   updatedAt: string;
+  /** 文件夹的直接子项数量，仅文件夹返回 */
+  itemCount?: number;
 };
 
 /** 文件详情 */

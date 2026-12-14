@@ -20,7 +20,7 @@ import { replyWithStoredObject } from "./object-response.js";
  *
  * 签发需要登录会话、OAuth（files:write）或带 create_preview_link 的访问令牌。
  * 令牌无状态、绑定文件与所有者，签发后不过期；打开时不需要再带授权。
- * 文件删除或轮换 PREVIEW_LINK_SECRET 后链接失效。
+ * 文件删除后链接失效。配置了 PREVIEW_LINK_SECRET 时，更换密钥也会使已发出的链接失效。
  */
 export function registerEmbedRoutes(app: FastifyInstance) {
   app.post("/api/files/:id/preview-link", async (req, reply) => {

@@ -23,7 +23,7 @@ file-manage/
 │   └── web/             # Vite + React + antd
 │       └── src/
 │           ├── app/                 # App / AppShell / AuthGuard
-│           ├── pages/               # 文件列表、回收站、登录
+│           ├── pages/               # 文件列表、登录
 │           ├── components/          # 通用 UI（含接入 MCP 浮层）
 │           ├── services/            # tRPC client / 鉴权
 │           └── styles/
@@ -126,17 +126,17 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
   - `GET /api/llm.txt` 给模型看的入口说明
   - 控制台页面：`/docs`
 - REST（需 Bearer，与 tools 的 `path` 一致，前缀沿用已有 `/api/files`）：
-  - `GET /api/files`、`GET /api/files/trash`
+  - `GET /api/files`
   - `PUT /api/files/content`（流式上传原始字节）、`POST /api/files/folders`
   - `GET /api/files/:id/download`、`PUT /api/files/:id`
-  - `POST /api/files/:id/trash`、`POST /api/files/:id/restore`、`DELETE /api/files/:id`
+  - `DELETE /api/files/:id`
   - `POST /api/files/:id/preview-link`
 - 嵌入预览（签发需授权；打开凭永久签名 token，不过期）：
   - `GET /api/embed/:token`、`GET /api/embed/:token/content`
   - 前端页：`/embed/:token`
 - MCP：`POST /mcp`（Streamable HTTP，无状态，始终挂载）
 
-登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出、看回收站和下载；`files:write` 才能上传、改名、删除和签发预览链接。预览链接签发后不过期，打开 iframe 时不再校验 OAuth；删除文件或更换 `PREVIEW_LINK_SECRET` 会使链接失效。
+登录会话可以调用全部 REST / MCP。OAuth 访问令牌（前缀 `fmo_`）按 scope 收紧：`files:read` 只能列出和下载；`files:write` 才能上传、改名、删除和签发预览链接。预览链接签发后不过期，打开 iframe 时不再校验 OAuth；删除文件后链接失效。`PREVIEW_LINK_SECRET` 可以不配，留空时用内置密钥签名；配了之后再更换，已发出的预览和传输链接都会失效。
 
 工具清单定义在 `apps/server/src/shared/tool-definitions.ts`，OpenAPI 与 MCP 共用。
 
@@ -182,7 +182,7 @@ docker build -t file-manage .
 | `DATABASE_URL`                     | Postgres 连接串（必填）  |
 | `ADMIN_ACCOUNT` / `ADMIN_PASSWORD` | 可选；首次启动创建管理员 |
 | `MINIO_*`                          | 对象存储                 |
-| `PREVIEW_LINK_SECRET`              | 生产环境建议配置         |
+| `PREVIEW_LINK_SECRET`              | 可选；留空使用内置密钥   |
 
 示例：
 

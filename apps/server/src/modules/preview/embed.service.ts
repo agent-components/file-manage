@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { config, isProduction } from "../../config/env.js";
-import { FileError } from "../../shared/errors.js";
+import { linkSigningSecret } from "./link-secret.js";
 
 /** 预览令牌载荷：f=文件 id，u=所有者 id。不过期。 */
 export type EmbedTokenPayload = {
@@ -8,16 +7,8 @@ export type EmbedTokenPayload = {
   ownerId: string;
 };
 
-const DEV_FALLBACK_SECRET = "file-manage-local-preview-secret";
-
-function secret(): string {
-  if (config.previewLinkSecret) return config.previewLinkSecret;
-  if (!isProduction) return DEV_FALLBACK_SECRET;
-  throw new FileError("未配置 PREVIEW_LINK_SECRET，无法生成预览链接", 500);
-}
-
 function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
+  return createHmac("sha256", linkSigningSecret()).update(payload).digest("base64url");
 }
 
 /**

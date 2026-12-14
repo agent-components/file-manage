@@ -1,7 +1,11 @@
 import { TRANSFER_TOKEN_TTL_MINUTES } from "../modules/files/transfer-token.js";
 import { scopeForOperation } from "../modules/oauth/scopes.js";
 import { REST_TOOLS, toolInputSchema } from "../shared/rest-tools.js";
-import { TOOL_DEFINITIONS, beginUploadTool, mcpDownloadDescription } from "../shared/tool-definitions.js";
+import {
+  TOOL_DEFINITIONS,
+  beginUploadTool,
+  mcpDownloadDescription,
+} from "../shared/tool-definitions.js";
 
 const protocolVersions = ["2024-11-05", "2025-03-26", "2025-06-18"] as const;
 
@@ -10,7 +14,7 @@ export const MCP_USAGE = [
   "先用 list_files 浏览目录。",
   "下载用 download_file。它只返回临时地址和 curl，结果里没有文件内容。",
   `上传用 begin_upload。不要把文件内容放进工具参数。再用返回的 curl 把本地文件以 application/octet-stream PUT 上去，必须带 Content-Length。链接 ${TRANSFER_TOKEN_TTL_MINUTES} 分钟内有效，上传完成后再 list_files。`,
-  "新建目录用 create_folder。回收站用 list_trash；误删用 restore_file，purge_file 会彻底删除。",
+  "新建目录用 create_folder。删除用 delete_file，会同时清理对象存储。",
   "嵌入预览用 create_preview_link。它返回永久地址，不过期，可直接作为 iframe 的 src；打开时不需要再带授权。同一文件反复签发得到同一链接，删除文件后失效。",
 ].join("\n");
 

@@ -16,14 +16,11 @@ type ToolName = (typeof TOOL_DEFINITIONS)[number]["name"];
 /** 穷举映射：工具清单新增一项时，这里会因为缺少键而无法通过类型检查。 */
 const OPERATION_SCOPE: Record<ToolName, OAuthScope> = {
   list_files: "files:read",
-  list_trash: "files:read",
   download_file: "files:read",
   create_folder: "files:write",
   upload_file: "files:write",
   rename_file: "files:write",
-  trash_file: "files:write",
-  restore_file: "files:write",
-  purge_file: "files:write",
+  delete_file: "files:write",
   create_preview_link: "files:write",
 };
 
@@ -37,7 +34,7 @@ export const OAUTH_SCOPE_GROUPS = [
   {
     title: "文件",
     scopes: [
-      { scope: "files:read", label: "查看、下载你的文件，并浏览回收站" },
+      { scope: "files:read", label: "查看、下载你的文件" },
       { scope: "files:write", label: "上传、新建、重命名、删除文件，以及签发永久预览链接" },
     ],
   },

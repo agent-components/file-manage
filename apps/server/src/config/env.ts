@@ -25,7 +25,7 @@ export const config = {
     process.env.OAUTH_ALLOW_LOOPBACK?.trim().toLowerCase() !== "false",
   /** 单文件大小上限（MB），默认 100 */
   maxFileSizeMb: readPositiveInt(process.env.MAX_FILE_SIZE_MB, 100),
-  /** 嵌入预览链接签名密钥；生产环境必须配置，开发环境留空使用本地默认值 */
+  /** 可选。预览链接和临时传输链接的 HMAC 密钥；留空使用内置密钥。更换会使已发出的链接失效。 */
   previewLinkSecret: process.env.PREVIEW_LINK_SECRET?.trim() || "",
 } as const;
 

@@ -10,9 +10,6 @@ const LoginPage = lazy(() =>
 const FilesPage = lazy(() =>
   import("@/pages/files/FilesPage").then((m) => ({ default: m.FilesPage }))
 );
-const TrashPage = lazy(() =>
-  import("@/pages/trash/TrashPage").then((m) => ({ default: m.TrashPage }))
-);
 const EmbedPreviewPage = lazy(() =>
   import("@/pages/embed/EmbedPreviewPage").then((m) => ({ default: m.EmbedPreviewPage }))
 );
@@ -84,14 +81,6 @@ export function App() {
                   element={
                     <Suspense fallback={<PageLoader />}>
                       <FilesPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/trash"
-                  element={
-                    <Suspense fallback={<PageLoader />}>
-                      <TrashPage />
                     </Suspense>
                   }
                 />
