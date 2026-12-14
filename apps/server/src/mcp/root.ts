@@ -1,12 +1,24 @@
 import { isPathInside, joinPath, normalizePath } from "@file-manage/shared";
 import { FileError } from "../shared/errors.js";
 
+/** 请求头只能放 ASCII，中文目录按路径段百分号编码，斜杠保留。 */
+export function decodeMcpRoot(value: string): string {
+  try {
+    return value
+      .split("/")
+      .map((segment) => decodeURIComponent(segment))
+      .join("/");
+  } catch {
+    throw new FileError("文件不存在");
+  }
+}
+
 /** 解析请求头 X-File-Root。空值表示不限制，操作整个账号。 */
 export function parseMcpRoot(value: unknown): string {
   const raw = Array.isArray(value) ? value[0] : value;
   if (raw == null || raw === "") return "";
   if (typeof raw !== "string") throw new FileError("文件不存在");
-  return assertRelativePath(raw);
+  return assertRelativePath(decodeMcpRoot(raw));
 }
 
 /** 拒绝跳出目录的路径，并去掉首尾斜杠。 */

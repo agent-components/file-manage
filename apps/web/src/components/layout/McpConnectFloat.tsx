@@ -17,7 +17,12 @@ function buildMcpConfig(root: string) {
     Authorization: `Bearer ${getClientToken() ?? ""}`,
   };
   const trimmed = root.trim();
-  if (trimmed) headers["X-File-Root"] = trimmed;
+  if (trimmed) {
+    headers["X-File-Root"] = trimmed
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+  }
   return {
     mcpServers: {
       "file-manage": {
