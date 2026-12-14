@@ -715,50 +715,61 @@ body {
 /* ===== 网盘壳 ===== */
 .drive {
   display: flex;
+  flex-direction: column;
   height: 100%;
   min-height: 0;
   background: #f5f6f8;
   color: #1f2329;
 }
 
-.drive-side {
+.drive-bar {
   display: flex;
-  flex-direction: column;
-  flex: 0 0 232px;
-  width: 232px;
-  min-height: 0;
-  padding: 20px 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  height: 56px;
+  padding: 0 20px;
   background: #ffffff;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.drive-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.drive-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .drive-brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   min-height: 30px;
   padding: 0 8px;
-  font-size: 18px;
-  font-weight: 600;
+  border-radius: 8px;
   color: #1f2329;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.drive-logo {
-  display: block;
-  flex: 0 0 auto;
+.drive-brand:hover {
+  background: #f5f6f8;
 }
 
-.drive-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 28px;
-}
-
-.drive-nav a {
-  display: flex;
+.drive-tab {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
+  height: 32px;
   padding: 0 12px;
   border-radius: 8px;
   color: #1f2329;
@@ -766,31 +777,19 @@ body {
   text-decoration: none;
 }
 
-.drive-nav a:hover {
+.drive-tab:hover {
   background: #f5f6f8;
 }
 
-.drive-nav a.is-active {
+.drive-tab.is-active {
   background: #e8f0ff;
   color: #3370ff;
   font-weight: 500;
 }
 
-.drive-nav-icon {
-  display: inline-flex;
-  width: 18px;
-  color: #646a73;
-}
-
-.drive-nav a.is-active .drive-nav-icon {
-  color: #3370ff;
-}
-
-.drive-side-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: auto;
+.drive-logo {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .drive-storage {
@@ -966,33 +965,13 @@ body {
 }
 
 @media (max-width: 900px) {
-  .drive-side {
-    flex-basis: 72px;
-    width: 72px;
-    padding-inline: 8px;
+  .drive-bar {
+    padding-inline: 12px;
   }
 
-  .drive-brand span,
-  .drive-nav-label,
   .drive-user-name,
-  .drive-storage-label,
-  .drive-storage-used {
+  .drive-storage-label {
     display: none;
-  }
-
-  .drive-brand,
-  .drive-nav a,
-  .drive-user,
-  .drive-storage {
-    justify-content: center;
-  }
-
-  .drive-nav a {
-    padding-inline: 0;
-  }
-
-  .drive-storage {
-    padding-inline: 0;
   }
 
   .docs-page,

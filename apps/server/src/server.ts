@@ -20,10 +20,7 @@ function resolveWebDistDir() {
   const configured = process.env.WEB_DIST_DIR?.trim();
   if (configured) return configured;
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const candidates = [
-    path.resolve(here, "../public"),
-    path.resolve(here, "../../web/dist"),
-  ];
+  const candidates = [path.resolve(here, "../public"), path.resolve(here, "../../web/dist")];
   return candidates.find((dir) => existsSync(dir)) ?? candidates[0];
 }
 
@@ -57,6 +54,7 @@ export async function buildServer() {
       "Content-Type",
       "Accept",
       "trpc-accept",
+      "X-File-Root",
       "mcp-protocol-version",
       "mcp-session-id",
       "last-event-id",

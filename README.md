@@ -154,7 +154,7 @@ pnpm --filter @file-manage/server e2e:migrate   # 单桶 → 每用户一桶的�
 | `GET /api/oauth/scopes`                       | 授权范围文案                        |
 | `POST /api/oauth/consent`                     | 已登录用户同意或拒绝                |
 
-管理员在侧栏「OAuth 应用」登记 `client_id`、回调地址和允许的 scope。访问令牌默认 1 小时，刷新令牌默认 30 天并在使用时轮换；授权码重复使用会使整次授权失效。
+管理员在侧栏「OAuth 应用」登记 `client_id`、回调地址和允许的 scope。访问令牌默认 7 天，刷新令牌默认 30 天并在使用时轮换；授权码重复使用会使整次授权失效。
 
 issuer / 文档里的绝对地址按请求的 `Host` / `X-Forwarded-*` 推导，无需配置 `APP_BASE_URL`。本地 Vite 已把 `x-forwarded-host` 设成浏览器源，并把 `/oauth/token`、`/mcp` 等代理到 server。改完表结构后执行 `pnpm db:push`。
 
@@ -163,6 +163,7 @@ issuer / 文档里的绝对地址按请求的 `Host` / `X-Forwarded-*` 推导，
 1. 启动后 `POST /mcp` 始终可用；本地 Vite 已代理 `/mcp` → server。
 2. 登录后在用户菜单点「接入 MCP」，复制带 Bearer 的配置；server 名为 `file-manage`。
 3. 也可设 `VITE_MCP_URL` 覆盖前端展示的 MCP 地址。
+4. 请求头 `X-File-Root: 目录路径` 会让调用方把该目录当成根。工具说明和返回路径都不会带出实际前缀，目录外的文件表现为不存在。接入浮层里可以直接填写。
 
 ## 生产镜像
 

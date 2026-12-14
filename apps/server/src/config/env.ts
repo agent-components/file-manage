@@ -16,7 +16,7 @@ export const config = {
   oauthEnabled:
     process.env.OAUTH_ENABLED?.trim().toLowerCase() !== "0" &&
     process.env.OAUTH_ENABLED?.trim().toLowerCase() !== "false",
-  oauthAccessTokenTtlSec: readPositiveInt(process.env.OAUTH_ACCESS_TOKEN_TTL, 3600),
+  oauthAccessTokenTtlSec: readPositiveInt(process.env.OAUTH_ACCESS_TOKEN_TTL, 7 * 24 * 60 * 60),
   oauthRefreshTokenTtlSec: readPositiveInt(process.env.OAUTH_REFRESH_TOKEN_TTL, 30 * 24 * 60 * 60),
   oauthCodeTtlSec: readPositiveInt(process.env.OAUTH_CODE_TTL, 60),
   /** 回环地址允许任意端口，方便桌面端 Authorization Code + PKCE */

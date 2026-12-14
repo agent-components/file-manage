@@ -28,6 +28,7 @@ export function mcpDocument(origin: string) {
     endpoint: `${origin}/mcp`,
     authentication:
       "请求头 Authorization: Bearer <会话令牌或 OAuth 访问令牌>。OAuth 令牌按 scope 裁剪可见工具。",
+    root: "可选请求头 X-File-Root，例如 docs/project。调用方看到的根目录就是这个路径，工具说明和返回结果都不会提到实际前缀。",
     instructions: MCP_USAGE,
     tools: REST_TOOLS.map((tool) => {
       const defined = TOOL_DEFINITIONS.find((item) => item.name === tool.name);

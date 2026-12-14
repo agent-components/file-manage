@@ -13,11 +13,7 @@ export function createMcpServer(ctx: McpRequestContext) {
     { name: "file-manage", version: "0.1.0" },
     {
       capabilities: { tools: {} },
-      instructions: [
-        "本服务管理当前账号的个人文件。",
-        accessNote,
-        MCP_USAGE,
-      ].join("\n"),
+      instructions: ["本服务管理当前账号的个人文件。", accessNote, MCP_USAGE].join("\n"),
     }
   );
 

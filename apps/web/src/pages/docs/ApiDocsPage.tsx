@@ -47,6 +47,7 @@ type McpTool = {
 type McpDocument = {
   endpoint?: string;
   authentication?: string;
+  root?: string;
   instructions?: string;
   protocolVersions?: string[];
   tools?: McpTool[];
@@ -370,6 +371,7 @@ function McpDocs() {
               <code>{doc.endpoint}</code>
             </div>
             {doc.authentication ? <p className="docs-muted">{doc.authentication}</p> : null}
+            {doc.root ? <p className="docs-muted">{doc.root}</p> : null}
             {steps.length > 0 ? (
               <>
                 <Typography.Title level={5}>调用顺序</Typography.Title>

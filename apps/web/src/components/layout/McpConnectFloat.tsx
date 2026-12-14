@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Button, Modal, Typography, message } from "antd";
+import { Button, Input, Modal, Typography, message } from "antd";
 import { getClientToken } from "@/services";
 
 /** MCP 服务地址：优先 VITE_MCP_URL，否则用当前站点同源的 /mcp。 */
@@ -12,23 +12,27 @@ function mcpEndpoint() {
 }
 
 /** Agent 接入 MCP 的标准配置片段，直接带上当前登录凭证。 */
-function buildMcpConfig() {
+function buildMcpConfig(root: string) {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${getClientToken() ?? ""}`,
+  };
+  const trimmed = root.trim();
+  if (trimmed) headers["X-File-Root"] = trimmed;
   return {
     mcpServers: {
       "file-manage": {
         type: "http",
         url: mcpEndpoint(),
-        headers: {
-          Authorization: `Bearer ${getClientToken() ?? ""}`,
-        },
+        headers,
       },
     },
   };
 }
 
 export function McpConnectFloat({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [root, setRoot] = useState("");
   // 每次打开重新读取 token 与地址，避免展示过期凭证
-  const config = useMemo(() => JSON.stringify(buildMcpConfig(), null, 2), [open]);
+  const config = useMemo(() => JSON.stringify(buildMcpConfig(root), null, 2), [open, root]);
 
   const onCopy = async () => {
     try {
@@ -60,8 +64,15 @@ export function McpConnectFloat({ open, onClose }: { open: boolean; onClose: () 
         <Link to="/docs" onClick={onClose}>
           接口文档
         </Link>
-        。
+        。填写操作目录后，Agent 会把该目录当成自己的根目录，看不到上层路径。留空表示整个网盘。
       </Typography.Paragraph>
+      <Input
+        value={root}
+        onChange={(event) => setRoot(event.target.value)}
+        placeholder="操作目录，例如 docs/project"
+        allowClear
+        style={{ marginBottom: 12 }}
+      />
       <pre
         style={{
           margin: 0,

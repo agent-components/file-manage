@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Dropdown } from "antd";
@@ -13,19 +13,12 @@ import { formatFileSize } from "@file-manage/shared";
 import { AppProvider, setupZhCNLocale, useProTheme } from "listpage-components";
 import { logoutRequest, type ClientUser } from "@/services";
 import { useTRPC } from "@/services/trpc";
-import { FileMark, McpConnectFloat } from "@/components/ui";
+import { McpConnectFloat } from "@/components/ui";
 import { AuthGuard } from "@/app";
 import { PRODUCT_NAME, PRODUCT_VERSION } from "@/domains/product";
 import "@/styles/listpage-components.css";
 
 setupZhCNLocale();
-
-type NavItem = {
-  key: string;
-  label: string;
-  href: string;
-  icon: React.ReactNode;
-};
 
 function CloudMark() {
   return (
@@ -89,13 +82,6 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
   const name = user?.displayName || user?.account || "未登录";
   const usedLabel = usage.data ? `已用 ${formatFileSize(usage.data.bytes)}` : "已用 —";
 
-  const primaryNav = useMemo<NavItem[]>(
-    () => [
-      { key: "files", label: "文件列表", href: "/files", icon: <FileMark /> },
-    ],
-    []
-  );
-
   const onLogout = async () => {
     try {
       await logoutRequest();
@@ -107,27 +93,18 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
   return (
     <AppProvider {...appProviderProps}>
       <div className="drive">
-        <aside className="drive-side">
-          <div className="drive-brand">
-            <CloudMark />
-            <span>{PRODUCT_NAME}</span>
+        <header className="drive-bar">
+          <div className="drive-brand-row">
+            <NavLink to="/files" className="drive-brand" end={false}>
+              <CloudMark />
+              <span>{PRODUCT_NAME}</span>
+            </NavLink>
+            <NavLink to="/files" className={({ isActive }) => (isActive ? "drive-tab is-active" : "drive-tab")}>
+              文件
+            </NavLink>
           </div>
 
-          <nav className="drive-nav" aria-label="文件导航">
-            {primaryNav.map((item) => (
-              <NavLink
-                key={item.key}
-                to={item.href}
-                end={item.href === "/files"}
-                className={({ isActive }) => (isActive ? "is-active" : undefined)}
-              >
-                <span className="drive-nav-icon">{item.icon}</span>
-                <span className="drive-nav-label">{item.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="drive-side-foot">
+          <div className="drive-bar-end">
             <div className="drive-storage" title={usedLabel}>
               <StorageMark />
               <span className="drive-storage-label">存储空间</span>
@@ -196,7 +173,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Clien
               </Dropdown>
             </div>
           </div>
-        </aside>
+        </header>
 
         <main className="drive-main">{children}</main>
       </div>

@@ -30,7 +30,9 @@ import {
   renameFileTool,
   uploadFileTool,
 } from "../shared/tool-definitions.js";
+import { parentPath } from "@file-manage/shared";
 import { isAppError } from "../shared/errors.js";
+import { assertInsideRoot, pathWithinRoot, resolveMcpPath } from "./root.js";
 
 export type McpRequestContext = {
   user: AuthUser;
@@ -40,6 +42,8 @@ export type McpRequestContext = {
   scopes: readonly OAuthScope[] | null;
   /** null 表示非 PAT；个人访问令牌只注册 permissions 允许的工具。 */
   permissions: readonly string[] | null;
+  /** 空字符串表示整个账号。非空时工具 path 相对该目录，且不能访问目录外文件。 */
+  root: string;
 };
 
 function textResult(data: unknown): CallToolResult {
@@ -71,6 +75,38 @@ const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 const DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false } as const;
 const MUTATING = { readOnlyHint: false, openWorldHint: false } as const;
 
+function present(root: string, data: unknown): unknown {
+  if (!root || !data || typeof data !== "object") return data;
+  if (Array.isArray(data)) return data.map((item) => present(root, item));
+  const record = data as Record<string, unknown>;
+  const next = { ...record };
+  if (typeof next.path === "string") {
+    const absolute = next.path;
+    const relative = pathWithinRoot(absolute, root);
+    next.path = relative;
+    if (!parentPath(relative)) next.parentId = null;
+    if (typeof next.storageKey === "string" && absolute) {
+      const suffix = `/${absolute}`;
+      if (next.storageKey.endsWith(suffix)) {
+        next.storageKey = relative
+          ? `${next.storageKey.slice(0, -suffix.length)}/${relative}`
+          : next.storageKey.slice(0, -suffix.length);
+      }
+    }
+  }
+  if (Array.isArray(next.list)) next.list = next.list.map((item) => present(root, item));
+  return next;
+}
+
+async function ownedInsideRoot(ctx: McpRequestContext, id: string) {
+  const row = await prisma.file.findFirst({
+    where: { id, ownerId: ctx.user.id, deletedAt: null },
+  });
+  if (!row) return null;
+  assertInsideRoot(row.path, ctx.root);
+  return row;
+}
+
 export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
   const allow = (name: string) => {
     if (ctx.permissions) return ctx.permissions.includes(name);
@@ -90,7 +126,11 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ path }) => {
         try {
-          return textResult({ list: await listChildren(ctx.user.id, path ?? "") });
+          return textResult(
+            present(ctx.root, {
+              list: await listChildren(ctx.user.id, resolveMcpPath(ctx.root, path)),
+            })
+          );
         } catch (error) {
           return toolCatch(error);
         }
@@ -108,7 +148,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ id }) => {
         try {
-          const row = await prisma.file.findFirst({ where: { id, ownerId: ctx.user.id } });
+          const row = await ownedInsideRoot(ctx, id);
           if (!row || !row.storageKey || row.kind !== "FILE") {
             return toolError("文件不存在");
           }
@@ -119,7 +159,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
           });
           const url = transferContentUrl(ctx.baseUrl, token);
           return textResult({
-            ...toFileListItem(row),
+            ...((present(ctx.root, toFileListItem(row)) ?? {}) as object),
             url,
             method: "GET",
             expiresAt: expiresAt.toISOString(),
@@ -143,7 +183,9 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ path, name }) => {
         try {
-          return textResult(await createFolder(ctx.user.id, path ?? "", name));
+          return textResult(
+            present(ctx.root, await createFolder(ctx.user.id, resolveMcpPath(ctx.root, path), name))
+          );
         } catch (error) {
           return toolCatch(error);
         }
@@ -161,7 +203,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ path, filename, contentType }) => {
         try {
-          const parentPath = path ?? "";
+          const parentPath = resolveMcpPath(ctx.root, path);
           resolveUploadTarget(parentPath, filename, contentType);
           const { token, expiresAt } = createPutTransferToken({
             ownerId: ctx.user.id,
@@ -195,7 +237,8 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ id, name }) => {
         try {
-          return textResult(await renameFile(ctx.user.id, id, name));
+          if (!(await ownedInsideRoot(ctx, id))) return toolError("文件不存在");
+          return textResult(present(ctx.root, await renameFile(ctx.user.id, id, name)));
         } catch (error) {
           return toolCatch(error);
         }
@@ -213,9 +256,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ id }) => {
         try {
-          const row = await prisma.file.findFirst({
-            where: { id, ownerId: ctx.user.id, deletedAt: null },
-          });
+          const row = await ownedInsideRoot(ctx, id);
           if (!row) return toolError("文件不存在");
           if (row.kind === "FOLDER") return toolError("文件夹不支持嵌入预览");
 
@@ -243,6 +284,7 @@ export function registerFileTools(server: McpServer, ctx: McpRequestContext) {
       },
       async ({ id }) => {
         try {
+          if (!(await ownedInsideRoot(ctx, id))) return toolError("文件不存在");
           await deleteFile(ctx.user.id, id);
           return textResult({ ok: true });
         } catch (error) {

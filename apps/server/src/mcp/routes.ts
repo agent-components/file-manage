@@ -4,7 +4,9 @@ import { resolveBearerActor } from "../modules/oauth/actor.js";
 import { noteOAuthTokenUse } from "../modules/oauth/oauth.service.js";
 import { noteApiTokenUse } from "../modules/tokens/token.service.js";
 import { createMcpServer } from "./server.js";
+import { parseMcpRoot } from "./root.js";
 import { publicOrigin } from "../http/docs.routes.js";
+import { isAppError } from "../shared/errors.js";
 
 function jsonRpcError(
   reply: FastifyReply,
@@ -38,11 +40,20 @@ export function registerMcpRoutes(app: FastifyInstance) {
     if (actor.actor.permissions) noteApiTokenUse(actor.actor.token);
     else if (actor.actor.scopes) noteOAuthTokenUse(actor.actor.token);
 
+    let root = "";
+    try {
+      root = parseMcpRoot(req.headers["x-file-root"]);
+    } catch (error) {
+      const message = isAppError(error) ? error.message : "文件不存在";
+      return jsonRpcError(reply, 400, message);
+    }
+
     const server = createMcpServer({
       user: actor.actor.user,
       baseUrl: publicOrigin(req),
       scopes: actor.actor.scopes,
       permissions: actor.actor.permissions,
+      root,
     });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

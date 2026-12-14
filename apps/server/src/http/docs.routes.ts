@@ -10,7 +10,7 @@ const LLM_TXT = `# 文件管理
 
 - OpenAPI：GET /api/openapi.json
 - MCP：GET /api/mcp.json
-- 端点：POST /mcp
+- 端点：POST /mcp。可选请求头 X-File-Root 指定操作目录，例如 docs/project。
 - 认证：Authorization: Bearer <令牌>。登录会话可调用全部接口。OAuth 访问令牌前缀是 fmo_，受 files:read、files:write 约束。
 - 授权端点见 GET /.well-known/oauth-authorization-server。浏览器打开 /oauth/authorize 完成授权码 + PKCE（S256）。
 
