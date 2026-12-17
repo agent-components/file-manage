@@ -43,6 +43,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
   const [rawText, setRawText] = useState<string | null>(null);
   const [spreadsheetSource, setSpreadsheetSource] = useState<Blob | null>(null);
   const [docxSource, setDocxSource] = useState<Blob | null>(null);
+  const [htmlMode, setHtmlMode] = useState<"preview" | "source">("preview");
 
   useEffect(() => {
     if (!open || !file) return;
@@ -60,6 +61,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
       setMediaUrl(null);
       setSpreadsheetSource(null);
       setDocxSource(null);
+      setHtmlMode("preview");
 
       const previewKind = previewKindOf(file.name, file.contentType);
       setKind(previewKind);
@@ -82,7 +84,7 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
         const blob = await fetchFileBlob(file.id);
         if (cancelled) return;
 
-        if (previewKind === "markdown" || previewKind === "text") {
+        if (previewKind === "markdown" || previewKind === "text" || previewKind === "html") {
           const text = await blob.text();
           if (cancelled) return;
           setRawText(text);
@@ -199,7 +201,15 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
         onClick={onClose}
       />
 
-      <div className={["file-preview-shell", kind ? `is-${kind}` : ""].filter(Boolean).join(" ")}>
+      <div
+        className={[
+          "file-preview-shell",
+          kind ? `is-${kind}` : "",
+          kind === "html" && htmlMode === "source" ? "is-source" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <header className="file-preview-chrome">
           <div className="file-preview-chrome-left">
             <button
@@ -227,6 +237,24 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
           </div>
 
           <div className="file-preview-chrome-right">
+            {kind === "html" ? (
+              <div className="file-preview-mode" role="group" aria-label="查看方式">
+                <button
+                  type="button"
+                  aria-pressed={htmlMode === "preview"}
+                  onClick={() => setHtmlMode("preview")}
+                >
+                  预览
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={htmlMode === "source"}
+                  onClick={() => setHtmlMode("source")}
+                >
+                  源码
+                </button>
+              </div>
+            ) : null}
             <Tooltip title="下载">
               <Button
                 type="text"
@@ -253,7 +281,16 @@ export function FilePreviewModal({ file, open, onClose }: Props) {
                   dangerouslySetInnerHTML={{ __html: markdownHtml }}
                 />
               </div>
-            ) : kind === "text" ? (
+            ) : kind === "html" && htmlMode === "preview" ? (
+              <iframe
+                className="file-preview-html"
+                title={file.name}
+                // 独立源执行页面脚本，不能读到本站登录态
+                sandbox="allow-scripts allow-popups allow-forms allow-modals"
+                referrerPolicy="no-referrer"
+                srcDoc={rawText ?? ""}
+              />
+            ) : kind === "text" || kind === "html" ? (
               <div className="file-preview-code-wrap">
                 <pre className="file-preview-code">
                   <code>{rawText ?? ""}</code>

@@ -102,8 +102,16 @@ export function isTextualContentType(contentType: string | null | undefined): bo
   );
 }
 
-/** 浏览器内可预览的类型：markdown / 纯文本 / 表格 / Word / 图片 / PDF / 视频 */
-export type PreviewKind = "markdown" | "text" | "spreadsheet" | "docx" | "image" | "pdf" | "video";
+/** 浏览器内可预览的类型：markdown / HTML / 纯文本 / 表格 / Word / 图片 / PDF / 视频 */
+export type PreviewKind =
+  | "markdown"
+  | "html"
+  | "text"
+  | "spreadsheet"
+  | "docx"
+  | "image"
+  | "pdf"
+  | "video";
 
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico"]);
 
@@ -119,15 +127,15 @@ const DOCX_EXTS = new Set(["docx", "doc"]);
 
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-/** 以源码/纯文本方式预览的扩展名（不含 markdown） */
+const HTML_EXTS = new Set(["html", "htm"]);
+
+/** 以源码/纯文本方式预览的扩展名（不含 markdown 与 html） */
 const TEXT_EXTS = new Set([
   "txt",
   "log",
   "json",
   "xml",
   "csv",
-  "html",
-  "htm",
   "css",
   "scss",
   "less",
@@ -186,6 +194,9 @@ export function getPreviewKind(name: string, contentType?: string | null): Previ
   }
   if (DOCX_EXTS.has(ext) || mime === DOCX_MIME || mime === "application/msword") {
     return "docx";
+  }
+  if (HTML_EXTS.has(ext) || mime === "text/html" || mime === "application/xhtml+xml") {
+    return "html";
   }
   if (
     TEXT_EXTS.has(ext) ||

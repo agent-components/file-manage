@@ -67,6 +67,7 @@ export function EmbedPreviewPage() {
   const [docxSource, setDocxSource] = useState<Blob | null>(null);
   const [spreadsheetSource, setSpreadsheetSource] = useState<Blob | null>(null);
   const [unsupported, setUnsupported] = useState(false);
+  const [htmlMode, setHtmlMode] = useState<"preview" | "source">("preview");
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
   const bodyRef = useRef<HTMLElement>(null);
@@ -176,6 +177,7 @@ export function EmbedPreviewPage() {
       setDocxSource(null);
       setSpreadsheetSource(null);
       setUnsupported(false);
+      setHtmlMode("preview");
 
       const metaRes = await fetch(`/api/embed/${encodeURIComponent(token)}`);
       const metaBody = (await metaRes.json().catch(() => ({}))) as EmbedMeta & {
@@ -216,7 +218,7 @@ export function EmbedPreviewPage() {
       const blob = await contentRes.blob();
       if (cancelled) return;
 
-      if (info.kind === "markdown" || info.kind === "text") {
+      if (info.kind === "markdown" || info.kind === "text" || info.kind === "html") {
         const raw = await blob.text();
         if (cancelled) return;
         setText(raw);
@@ -280,7 +282,11 @@ export function EmbedPreviewPage() {
     phase === "ready" &&
     !unsupported &&
     !mediaKind &&
-    Boolean(meta?.kind && ["markdown", "text", "docx", "spreadsheet"].includes(meta.kind));
+    Boolean(
+      meta?.kind &&
+        (["markdown", "text", "docx", "spreadsheet"].includes(meta.kind) ||
+          (meta.kind === "html" && htmlMode === "source"))
+    );
   docZoomRef.current = docZoom;
 
   const renderBody = () => {
@@ -360,7 +366,19 @@ export function EmbedPreviewPage() {
       );
     }
 
-    if (meta.kind === "text") {
+    if (meta.kind === "html" && htmlMode === "preview") {
+      return (
+        <iframe
+          className="embed-html"
+          title={meta.name}
+          sandbox="allow-scripts allow-popups allow-forms allow-modals"
+          referrerPolicy="no-referrer"
+          srcDoc={text}
+        />
+      );
+    }
+
+    if (meta.kind === "text" || meta.kind === "html") {
       return (
         <div className="embed-code">
           <pre className="file-preview-code" style={{ zoom }}>
@@ -419,6 +437,24 @@ export function EmbedPreviewPage() {
         </div>
 
         <div className="embed-actions">
+          {meta?.kind === "html" && !unsupported && phase === "ready" ? (
+            <div className="file-preview-mode" role="group" aria-label="查看方式">
+              <button
+                type="button"
+                aria-pressed={htmlMode === "preview"}
+                onClick={() => setHtmlMode("preview")}
+              >
+                预览
+              </button>
+              <button
+                type="button"
+                aria-pressed={htmlMode === "source"}
+                onClick={() => setHtmlMode("source")}
+              >
+                源码
+              </button>
+            </div>
+          ) : null}
           {docZoom ? (
             <div className="embed-zoom" role="group" aria-label="缩放">
               <button

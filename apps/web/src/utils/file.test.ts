@@ -61,6 +61,9 @@ describe("mime utils", () => {
     expect(getPreviewKind("a.md")).toBe("markdown");
     expect(getPreviewKind("a.PNG")).toBe("image");
     expect(getPreviewKind("doc.pdf")).toBe("pdf");
+    expect(getPreviewKind("page.html")).toBe("html");
+    expect(getPreviewKind("page.HTM")).toBe("html");
+    expect(getPreviewKind("x.bin", "text/html")).toBe("html");
     expect(getPreviewKind("notes.txt")).toBe("text");
     expect(getPreviewKind("run.sh")).toBe("text");
     expect(getPreviewKind("app.js")).toBe("text");

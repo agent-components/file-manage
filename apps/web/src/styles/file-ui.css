@@ -66,6 +66,11 @@
   background: #111214;
 }
 
+.file-preview-shell.is-html:not(.is-source) {
+  width: min(1100px, 100%);
+  background: #ffffff;
+}
+
 .file-preview-shell.is-spreadsheet,
 .file-preview-shell.is-docx {
   width: min(1100px, 100%);
@@ -260,38 +265,99 @@
 }
 
 /* 纯文本 / 源码预览 */
-.file-preview-shell.is-text {
+.file-preview-shell.is-text,
+.file-preview-shell.is-html.is-source {
   background: #1c1c1e;
 }
 
-.file-preview-shell.is-text .file-preview-chrome {
+.file-preview-shell.is-text .file-preview-chrome,
+.file-preview-shell.is-html.is-source .file-preview-chrome {
   background: rgba(28, 28, 30, 0.92);
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-.file-preview-shell.is-text .file-preview-close {
+.file-preview-shell.is-text .file-preview-close,
+.file-preview-shell.is-html.is-source .file-preview-close {
   color: #f5f5f7;
   background: rgba(255, 255, 255, 0.12);
 }
 
-.file-preview-shell.is-text .file-preview-close:hover {
+.file-preview-shell.is-text .file-preview-close:hover,
+.file-preview-shell.is-html.is-source .file-preview-close:hover {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.file-preview-shell.is-text .file-preview-glyph {
+.file-preview-shell.is-text .file-preview-glyph,
+.file-preview-shell.is-html.is-source .file-preview-glyph {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.file-preview-shell.is-text .file-preview-title {
+.file-preview-shell.is-text .file-preview-title,
+.file-preview-shell.is-html.is-source .file-preview-title {
   color: #f5f5f7;
 }
 
-.file-preview-shell.is-text .file-preview-titles {
+.file-preview-shell.is-text .file-preview-titles,
+.file-preview-shell.is-html.is-source .file-preview-titles {
   color: rgba(255, 255, 255, 0.55);
 }
 
-.file-preview-shell.is-text .file-preview-chrome-right .ant-btn {
+.file-preview-shell.is-text .file-preview-chrome-right .ant-btn,
+.file-preview-shell.is-html.is-source .file-preview-chrome-right .ant-btn {
   color: rgba(255, 255, 255, 0.82);
+}
+
+.file-preview-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.file-preview-mode button {
+  border: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: #3a3a3c;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-preview-mode button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.file-preview-shell.is-html.is-source .file-preview-mode {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.file-preview-shell.is-html.is-source .file-preview-mode button {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.file-preview-shell.is-html.is-source .file-preview-mode button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.file-preview-html,
+.embed-html {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
 }
 
 .file-preview-code-wrap {
@@ -700,8 +766,26 @@
 }
 
 .theme-deep-space-cyan .file-preview-shell.is-markdown,
-.theme-deep-space-cyan .file-preview-shell:not(.is-pdf):not(.is-image):not(.is-video) {
+.theme-deep-space-cyan .file-preview-shell:not(.is-pdf):not(.is-image):not(.is-video):not(.is-html) {
   background: #1a2230;
+}
+
+.theme-deep-space-cyan .file-preview-shell.is-html:not(.is-source) {
+  background: #ffffff;
+}
+
+.theme-deep-space-cyan .file-preview-shell .file-preview-mode {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.theme-deep-space-cyan .file-preview-shell .file-preview-mode button {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.theme-deep-space-cyan .file-preview-shell .file-preview-mode button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: none;
 }
 
 .theme-deep-space-cyan .file-preview-chrome {
@@ -727,11 +811,13 @@
 }
 
 .theme-deep-space-cyan .file-preview-shell.is-text,
+.theme-deep-space-cyan .file-preview-shell.is-html.is-source,
 .theme-deep-space-cyan .file-preview-code-wrap {
   background: #121925;
 }
 
-.theme-deep-space-cyan .file-preview-shell.is-text .file-preview-chrome {
+.theme-deep-space-cyan .file-preview-shell.is-text .file-preview-chrome,
+.theme-deep-space-cyan .file-preview-shell.is-html.is-source .file-preview-chrome {
   background: rgba(18, 25, 37, 0.94);
 }
 

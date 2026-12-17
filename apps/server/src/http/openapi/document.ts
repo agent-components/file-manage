@@ -353,6 +353,7 @@ export function openApiDocument(origin: string) {
                     type: ["string", "null"],
                     enum: [
                       "markdown",
+                      "html",
                       "text",
                       "spreadsheet",
                       "docx",
